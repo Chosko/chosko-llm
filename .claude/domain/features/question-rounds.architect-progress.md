@@ -18,8 +18,11 @@ page, as a live test of the design.
 - Round 1 (q1–q11): answered, all recommended options, settled. Send woke
   the session.
 - Round 2 (q12–q16): Confirm gate, not settled; notes on Q12 and Q13.
-- Round 3 (q17–q21): Confirm gate on the revised draft, awaiting answers.
-  The latest draft is the round's `draft` field.
+- Round 3 (q17–q21): not settled; a note asked for a peer review before
+  writing. A fresh agent reviewed the draft (12 findings, identity view).
+- Round 4 (q22–q31): the review's fixes to accept or reject, the page
+  identity, and the Confirm gate on the draft with every fix applied,
+  awaiting answers. The latest draft is the round's `draft` field.
 
 ## Covered
 
@@ -47,6 +50,9 @@ page, as a live test of the design.
   record is committed; one artifact per project carries question tabs and
   the dashboard's progress tabs (a tab per runbook); the artifact is named
   from the origin remote's owner/repo, not the folder.
+- Round 3: one static page, every tab's data in the database; the engine
+  owns the shell and questions view, the dashboard ships its own view;
+  the dashboard moves in slice 2.
 
 ## Open questions
 
