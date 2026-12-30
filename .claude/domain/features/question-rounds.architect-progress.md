@@ -15,10 +15,15 @@ page, as a live test of the design.
   `{n, intro, settled[], noteAnswers[{q,text}], questions[{id,label,title,context,options[[k,t]],recommended,why}], draft?[{name,text}]}`.
 - Answers (written by the page): `interviews/architect-question-rounds/answers/r<n>-q<k>` —
   `{round, q, choice, note, updatedAt}`.
-- Round 1: q1–q11 published, awaiting answers. Wake: the page's Send button
-  posts a comment to Claude; fallback reply `go`.
+- Round 1 (q1–q11): answered, all recommended options, settled. Send woke
+  the session.
+- Round 2 (q12–q16): Confirm gate with the three-document draft
+  (question-rounds, page-interviews, parked-step-rounds), awaiting answers.
 
 ## Covered
+
+- Shape, data, interfaces, seams and dependencies: drafted as the three
+  documents in round 2.
 
 - Shape proposed as questions: engine owner, pages per project, rounds in
   the database, draft storage, wake signal, settled-with-notes rule, round
@@ -32,7 +37,13 @@ page, as a live test of the design.
   signal with terminal fallback; three slices (engine + `/architect`, parked
   runbook steps, `/product-design`); the dashboard never fails a run;
   cold-outreach's review fixes carried along.
+- Round 1: engine in interaction-engine; one question page per project;
+  rounds in the database; drafts in the round's document; Send wakes the
+  session; settled approves a draft only with no notes; round-5 stop
+  option; three new documents then amends of interaction-policy,
+  unattended-parking, pipeline-dashboard; task parking out of scope;
+  answerer names recorded.
 
 ## Open questions
 
-- Database document size cap, to measure in the first slice.
+- None beyond those in the draft. Database cap: 256 KiB per document.
