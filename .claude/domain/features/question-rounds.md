@@ -91,10 +91,9 @@ protocol and the page's shell. Its body and description say so.
   the others work.
 - **The questions view**, part of the shell: rounds newest first with older
   ones folded, question cards, the draft after the questions, Send. A card
-  shows the title, the short context, the options, the recommendation and
-  its one-line reason; a question's full context, when it has one, opens
-  from the card's More fold. Its
-  answer cards are filled only from the open tab's own interview, since
+  shows the title, the context, the options, the recommendation and its
+  one-line reason; supplementary detail, when a question has any, opens
+  from the card's More fold. Its answer cards are filled only from the open tab's own interview, since
   every interview numbers its questions from `q1`.
 
 ## Data and state
@@ -120,9 +119,9 @@ protocol and the page's shell. Its body and description say so.
     consumer and subject: `architect-<slug>`, `product-design`,
     `runbook-<runbook id>-step-<n>`.
   - `interviews/<id>/rounds/r<n>` — lead, what earlier rounds settled,
-    answers to notes, questions (id, label, title, context, the full
-    context behind the More fold when the choice needs it, lettered
-    options, recommended option, why, and the option a draft assumes when
+    answers to notes, questions (id, label, title, context, the
+    supplementary detail behind the More fold when the question has any,
+    lettered options, recommended option, why, and the option a draft assumes when
     the draft depends on it), the draft as named files, and the draft's
     hash.
   - `interviews/<id>/answers/r<n>-<question id>` — choice, note, answerer,
@@ -140,10 +139,12 @@ protocol and the page's shell. Its body and description say so.
 `messages.md`'s "a message that asks ends with its questions" and "no full
 drafts at a gate"; chat keeps `messages.md`'s question rules as they stand.
 
-- Each question carries a title, a context of at most two sentences,
-  lettered options of a few words each, the recommended option, and why in
-  one short line. When a choice needs more context, the rest goes in the
-  question's More fold. A choice or a note answers it.
+- Each question carries a title, a context, lettered options of a few
+  words each, the recommended option, and why in one short line. The
+  context is as long as clarity needs: the question can be understood and
+  answered without opening More. The More fold holds only supplementary
+  detail — a list, the alternatives considered, background — never what
+  the answer depends on. A choice or a note answers it.
 - A round after the first opens with what the previous round settled, one
   line per decision, answers any note that was itself a question, and asks
   only what the answers left open.
