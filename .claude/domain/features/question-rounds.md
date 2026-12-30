@@ -26,8 +26,7 @@ In scope:
 
 - The `Question surface: chat | page` project line and the `--page` /
   `--chat` flags: precedence, hand-down, argument errors, the setup offer.
-- The round rules, in `messages.md`: what changes for chat as well, and what
-  holds only on the page.
+- The round rules, in `messages.md`, scoped to the `page` surface.
 - The project page: its identity, how it is found or created, its shell and
   tab model, its database layout and rules, and the questions view.
 - The interview protocol the main session follows on the `page` surface:
@@ -36,8 +35,9 @@ In scope:
 Non-goals:
 
 - **A default-on page.** Without the line or `--page` the surface is `chat`
-  and the interview protocol is never read. Chat changes only by the round
-  rules named below as holding on both surfaces.
+  and the interview protocol is never read.
+- **Round rules in chat.** Chat keeps `messages.md`'s question rules as
+  they stand; the round rules hold on the page only.
 - **Replacing the terminal.** Every page step has a chat fallback.
 - **Subagents on the page.** Only a run's main session reads or writes it.
 - **A record.** The page is working state; the consumer's committed artifact
@@ -70,8 +70,8 @@ protocol and the page's shell. Its body and description say so.
   project policy and `/project-setup` offers it. `page` resolved where the
   artifact tools or the database are unavailable becomes `chat` for the run,
   with one line.
-- **Round rules** — in `messages.md`, cited by every consumer, never
-  restated. Listed under Interfaces.
+- **Round rules** — in `messages.md`, scoped to the `page` surface, cited
+  by every consumer, never restated. Listed under Interfaces.
 - **Page protocol**, read by any feature that owns a tab: the page's
   identity, find-or-create, adopting a legacy dashboard artifact, shell
   republish. `pipeline-dashboard` reads it with the dashboard on, whatever
@@ -90,7 +90,10 @@ protocol and the page's shell. Its body and description say so.
   tab kind has a view. A tab whose view is not in the artifact says so, and
   the others work.
 - **The questions view**, part of the shell: rounds newest first with older
-  ones folded, question cards, the draft after the questions, Send. Its
+  ones folded, question cards, the draft after the questions, Send. A card
+  shows the title, the short context, the options, the recommendation and
+  its one-line reason; a question's full context, when it has one, opens
+  from the card's More fold. Its
   answer cards are filled only from the open tab's own interview, since
   every interview numbers its questions from `q1`.
 
@@ -117,7 +120,8 @@ protocol and the page's shell. Its body and description say so.
     consumer and subject: `architect-<slug>`, `product-design`,
     `runbook-<runbook id>-step-<n>`.
   - `interviews/<id>/rounds/r<n>` — lead, what earlier rounds settled,
-    answers to notes, questions (id, label, title, context, lettered
+    answers to notes, questions (id, label, title, context, the full
+    context behind the More fold when the choice needs it, lettered
     options, recommended option, why, and the option a draft assumes when
     the draft depends on it), the draft as named files, and the draft's
     hash.
@@ -132,17 +136,17 @@ protocol and the page's shell. Its body and description say so.
 
 ## Interfaces and contracts
 
-**Round rules.** On both surfaces, changing chat too:
+**Round rules.** On the `page` surface only, superseding there
+`messages.md`'s "a message that asks ends with its questions" and "no full
+drafts at a gate"; chat keeps `messages.md`'s question rules as they stand.
 
-- Each question carries a title, a short paragraph of context, lettered
-  options, the recommended option and why. A choice or a note answers it.
+- Each question carries a title, a context of at most two sentences,
+  lettered options of a few words each, the recommended option, and why in
+  one short line. When a choice needs more context, the rest goes in the
+  question's More fold. A choice or a note answers it.
 - A round after the first opens with what the previous round settled, one
   line per decision, answers any note that was itself a question, and asks
   only what the answers left open.
-
-On the page only, superseding there `messages.md`'s "a message that asks
-ends with its questions" and "no full drafts at a gate":
-
 - The last question is `Is everything settled?` — `a. Settled`, `b. Not
   yet (say what in the note)` — worded per consumer where a skill names its
   gate. From round 5 it gains `c. Stop here and record what is open as open
@@ -185,7 +189,7 @@ is asked in chat. A page failure never fails, pauses or delays a run.
 ## Dependencies
 
 - **interaction-policy** — `policy.md` gains the surface, `messages.md` the
-  round rules, `gates.md` the seen-approval rule for page rounds.
+  round rules for the `page` surface, `gates.md` the seen-approval rule for page rounds.
 - **pipeline-dashboard** — the other tab owner; reads the page protocol.
 - **project-setup** — offers the `Question surface:` line.
 - **claude.ai artifacts** with `db`, `comments` and `user`. Absent: `chat`.
