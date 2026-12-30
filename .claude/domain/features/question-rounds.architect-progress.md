@@ -17,14 +17,14 @@ page, as a live test of the design.
   `{round, q, choice, note, updatedAt}`.
 - Round 1 (q1–q11): answered, all recommended options, settled. Send woke
   the session.
-- Round 2 (q12–q16): Confirm gate with the three-document draft
-  (question-rounds, page-interviews, parked-step-rounds), awaiting answers.
+- Round 2 (q12–q16): Confirm gate, not settled; notes on Q12 and Q13.
+- Round 3 (q17–q21): Confirm gate on the revised draft, awaiting answers.
+  The latest draft is the round's `draft` field.
 
 ## Covered
 
 - Shape, data, interfaces, seams and dependencies: drafted as the three
   documents in round 2.
-
 - Shape proposed as questions: engine owner, pages per project, rounds in
   the database, draft storage, wake signal, settled-with-notes rule, round
   limit, document split, task-parking scope, answerer names.
@@ -43,6 +43,10 @@ page, as a live test of the design.
   option; three new documents then amends of interaction-policy,
   unattended-parking, pipeline-dashboard; task parking out of scope;
   answerer names recorded.
+- Round 2: PHASE 0 asks stay in chat; interview documents deleted once the
+  record is committed; one artifact per project carries question tabs and
+  the dashboard's progress tabs (a tab per runbook); the artifact is named
+  from the origin remote's owner/repo, not the folder.
 
 ## Open questions
 
