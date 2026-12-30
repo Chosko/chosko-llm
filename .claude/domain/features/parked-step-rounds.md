@@ -21,8 +21,9 @@ questions sharing one view. This feature answers all four on the engine
 
 In scope:
 
-- The step agent's question block: the engine's question format under every
-  surface; with the surface `page`, the settled question and the draft.
+- The step agent's question block: the engine's round rules, the settled
+  question and the draft with the surface `page`; `messages.md`'s question
+  rules in chat.
 - The runner, with the surface `page`: publishing each round to the
   interview `runbook-<runbook id>-step-<n>`, the chat pointer, unparking on
   a wake or `P<n> answered`, gate rounds, handing the approved draft to the
@@ -48,12 +49,12 @@ Non-goals:
 Built on markdown bodies per `technical-direction.md`, on `question-rounds`
 and `unattended-parking`.
 
-- **Subagent contract.** The `QUESTIONS FOR USER` block follows the
-  engine's question format (`messages.md` § Rounds) under every surface.
-  When the preamble says questions are answered on the page, the block also
-  follows the engine's page-only rules: it ends with the settled question,
-  and a gate's block leads with the gate's plain summary and ends with the
-  literal line `DRAFT` and the full draft. On a re-run each `unparked with
+- **Subagent contract.** When the preamble says questions are answered on
+  the page, the `QUESTIONS FOR USER` block follows the engine's round rules
+  (`messages.md` § Rounds): it ends with the settled question, and a gate's
+  block leads with the gate's plain summary and ends with the literal line
+  `DRAFT` and the full draft. Otherwise it follows `messages.md`'s question
+  rules as they stand for chat. On a re-run each `unparked with
   answer:` bullet answers one round, oldest first; until the latest
   settles, the agent asks the next round, only what is still open; once it
   settles, it works on. An approved draft handed to it is written as it
