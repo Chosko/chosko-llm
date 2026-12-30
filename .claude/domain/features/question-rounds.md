@@ -80,11 +80,19 @@ protocol and the page's shell. Its body and description say so.
   read, close, wake routing, fallback.
 - **The shell.** Static, published once per project, republished only when
   a shipped version is newer than the live one. It reads the tab list from
-  the database and draws a tab bar with a badge per tab; each tab kind has a
-  view. A tab whose view is not in the artifact says so, and the others
-  work.
+  the database and draws a tab bar newest first: the tab with the highest
+  `order` is leftmost and is the one the page opens on, older tabs to its
+  right. Each tab has a badge, right before the tab is opened: the shell
+  loads every listed interview's rounds and answers when the page opens,
+  and an interview tab's badge is the number of open questions on its
+  latest round, or a done mark when none is open. Until a tab's data has
+  arrived its badge is a neutral loading mark, never the done mark. Each
+  tab kind has a view. A tab whose view is not in the artifact says so, and
+  the others work.
 - **The questions view**, part of the shell: rounds newest first with older
-  ones folded, question cards, the draft after the questions, Send.
+  ones folded, question cards, the draft after the questions, Send. Its
+  answer cards are filled only from the open tab's own interview, since
+  every interview numbers its questions from `q1`.
 
 ## Data and state
 
@@ -101,8 +109,10 @@ protocol and the page's shell. Its body and description say so.
   page for answers.
   - `meta/page` — live shell and view versions, and the data schema
     version a view checks before rendering.
-  - `tabs/<id>` — kind (`interview` or `progress`), title, order, badge.
-    Written by the feature that owns the tab.
+  - `tabs/<id>` — kind (`interview` or `progress`), title, order (higher
+    is newer), badge (a progress tab's; an interview tab's badge is the
+    shell's, from its rounds and answers). Written by the feature that owns
+    the tab.
   - `interviews/<id>` — kind, target, `open` or `closed`. Ids name the
     consumer and subject: `architect-<slug>`, `product-design`,
     `runbook-<runbook id>-step-<n>`.
