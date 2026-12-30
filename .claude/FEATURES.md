@@ -298,3 +298,30 @@ Source: product-design.md § Task backlog
 Tasks: 332, 333, 334, 335, 336, 339, 340
 
 ---
+
+## question-rounds — Opt-in question surface: rounds on one private project page instead of chat
+
+Status: [NEW]
+Doc: .claude/domain/features/question-rounds.md
+Source: prompt
+Tasks: none
+
+---
+
+## page-interviews — `/architect` and `/product-design` asking their questions in rounds on the project page
+
+Status: [NEW]
+Doc: .claude/domain/features/page-interviews.md
+Source: prompt
+Tasks: none
+
+---
+
+## parked-step-rounds — Parked runbook steps answered in rounds on the project page; the dashboard as its progress tabs
+
+Status: [NEW]
+Doc: .claude/domain/features/parked-step-rounds.md
+Source: prompt
+Tasks: none
+
+---

@@ -111,7 +111,10 @@ agents that cannot run `install.sh` still have the commands they need.
   commit and push by default and take `--no-commit` to hold back. Under
   the opt-in `unattended` interaction policy a gate that only confirms
   passes on its own and names the commit that undoes it; gates that carry
-  design judgement or destroy a record still wait.
+  design judgement or destroy a record still wait. Where those questions
+  and gates are answered is a separate opt-in: in chat by default, or in
+  rounds on one private project page, so an interview can be answered
+  away from the terminal and still be approved seen.
 - **Governance stays simple on purpose.** One person holds write access;
   authoring teammates open pull requests. A richer permission model was
   judged not worth the scope.
