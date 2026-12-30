@@ -15,8 +15,9 @@ unattended, and its state is scattered across `TASKS.md`, `RUNBOOKS.md`, a
 runbook body and `FEATURES.md`. The director wants to glance at a phone and
 see where the run is, and — the costly case — to notice at once that the run
 is blocked on a question only they can answer. A live Artifact page is the
-one surface reachable from anywhere; the terminal stays the only place
-answers are given.
+one surface reachable from anywhere. The dashboard itself takes no input:
+questions are answered in the terminal or, on the `page` question surface,
+on their own tabs of the same artifact ([question-rounds](./question-rounds.md)).
 
 The prototype built for one project was approved as a design; this feature
 generalises it so every value comes from the project's own indexes. Keeping
@@ -32,7 +33,10 @@ In scope:
 - The protocol, in a supporting file: ownership, ordering, refresh triggers,
   watcher, publish, pending question, chat lines, degradation.
 - The generator (data for the page, and the text snapshot) and the page.
-- Per-project state in the user scope.
+- A progress tab per runbook and one for task runs, on the project page
+  that question-rounds identifies, with each tab's data in the page's
+  database.
+- A per-user cache of the page's link, in the user scope.
 - The opt-in: a `CLAUDE.md` line, offered by `/project-setup`, and an
   override flag pair on `runbook-run` and `task-implement`, each of which
   resolves the opt-in and names the skill only when on (§ Opt-in in the
@@ -43,15 +47,17 @@ Non-goals:
 - **A default-on dashboard.** Without the clause or the flag, the
   orchestrators behave exactly as without the skill, and the protocol file is
   never read.
-- **Collecting answers on the page.** The page never takes input; every
-  answer is typed in the Claude Code terminal.
+- **Input in a progress tab.** A progress tab never takes input; answers are
+  typed in the terminal or given on a question tab, which question-rounds
+  owns.
 - **Split panes or terminal side panels.** Tried and rejected by the user.
 - **Printing the text snapshot on every event.** Only on request.
 - **Writing in the working tree.** No state, no generated file, no commit in
   the project.
 - **Subagents publishing.** Only the orchestrating session owns the
   dashboard.
-- **A second artifact for the same project**, on any machine.
+- **A second artifact for the same project**, on any machine: the
+  dashboard's tabs live on the project page.
 - **Hard dependency.** The orchestrators name the skill; without it they
   print one line and run as with the dashboard off.
 - **A localised interface.** Every user-visible string is English.
@@ -60,7 +66,8 @@ Non-goals:
 ## Architecture
 
 Built on bash and awk per `technical-direction.md` (no jq, git-bash on
-Windows); the page is a self-contained HTML Artifact with one data file.
+Windows); the view is a self-contained HTML file on the project page,
+fed by its tab's documents in the page's database.
 The skill is a skill-kind feature with supporting files
 (`.claude/context/features.md`), installed globally like the rest of the
 pipeline.
@@ -101,7 +108,7 @@ Read only when the dashboard resolves on; the orchestrating session follows it.
 - **Refresh triggers.** Run start and run end (a failure stop included);
   every task status change, seen by the watcher; every runbook step
   transition; a question for the user, and again once answered; a request.
-  After each republish, one short line in chat naming what changed
+  After each update, one short line in chat naming what changed
   ("Dashboard updated: task 221 started."), with no version or URL except on
   the first publish, which gives the link.
 - **Watcher.** The Monitor tool (deferred, loaded by ToolSearch) runs a
@@ -109,14 +116,20 @@ Read only when the dashboard resolves on; the orchestrating session follows it.
   per change; each line is an event. Monitors expire after 30 minutes: re-armed
   while the run is active, with one short line only when re-arming after a
   gap.
-- **Degradation.** Generator error, publish refused, Monitor or Artifact tool
-  unavailable: one warning line, and the run continues untouched — the
-  dashboard never blocks or slows the pipeline.
+- **Publishing.** The dashboard follows question-rounds' page protocol: it
+  finds or creates the project page, adopting a legacy one, adds its view
+  file to the artifact when missing, and on each update writes its tab's
+  data document. The page is republished only when a shipped file is newer
+  than the live one.
+- **Degradation.** Generator error, a write or publish refused, Monitor or
+  Artifact tool unavailable: one warning line, and the run continues
+  untouched — the dashboard never blocks or slows the pipeline.
 
 ### Generator
 
-A bundled script; one awk pass over the indexes. It writes the page's data
-file, or with a text flag prints the text snapshot from the same model, so
+A bundled script; one awk pass over the indexes. It prints a tab's data,
+which the main session writes to the page's database, or with a text flag
+prints the text snapshot from the same model, so
 the two views can never disagree. Fast on git-bash: a single awk process,
 file existence tested inside awk. Every index may be absent; the generator
 emits whatever exists and marks what it could not read, which the page
@@ -124,7 +137,9 @@ shows as such rather than as zero progress.
 
 ### Page
 
-The approved prototype's design, made generic: English UI, the "mixing desk"
+The progress view: a file the dashboard adds to the project page, which the
+page's shell loads for a `progress` tab. The approved prototype's design,
+made generic: English UI, the "mixing desk"
 look (Familjen Grotesk, IBM Plex Sans, IBM Plex Mono from Google Fonts),
 colour tokens on `:root` with the dark variant under
 `prefers-color-scheme` guarded by `:root:not([data-theme="light"])` and
@@ -196,43 +211,44 @@ project's `CLAUDE.md` on `on`.
 - **The data model** (generated, never hand-written): `milestone`,
   `features`, `tasks`, `runbook`, `pending`, `generated` (local timestamp),
   plus the project label and the list of indexes that could not be read.
-- **Per-project state**, in `${CLAUDE_HOME:-$HOME/.claude}/pipeline-dashboard/<slug>/`
-  — the user scope, as the home-path guard's rule for state living in the user scope by design
-  allows: `url` (the artifact link), `index.html` and the data file (what is
-  published, through a copy in the session scratchpad, since the Artifact
-  tool publishes only from the working directories or the scratchpad),
-  `pending.json`. The slug comes from the `origin` remote
+- **Per-user cache**, in `${CLAUDE_HOME:-$HOME/.claude}/pipeline-dashboard/<slug>/`
+  — the user scope, as the home-path guard's rule for state living in the
+  user scope by design allows: `url`, the project page's link, never trusted
+  over the page's identity. The slug comes from the `origin` remote
   (`<owner>-<repo>`, lower case), else the repository folder's name.
-- **The artifact** — one per project. Its `<title>` is fixed per project
-  (`Pipeline <folder>`, the repository folder's name), which is what lets
-  another machine find it when its clone sits in a folder of the same name.
+- **The artifact** — the project page, one per project, identified per
+  question-rounds (`Pipeline <repo>`); an artifact titled `Pipeline
+  <folder>` is adopted and renamed on first use. The dashboard owns its
+  tabs on it: `progress-runbook-<id>` per runbook, so runbooks never share
+  a view, and `progress-tasks` for task runs. Each tab's data and its
+  pending question are documents in the page's database.
 
 ## Interfaces and contracts
 
-- **Publish.** First publish for a project on a machine with no stored `url`:
-  list the user's artifacts and look for the project's fixed title; found →
-  read it and republish to it; not found → publish the page with its data
-  file and icon `chart`. Either way, store the `url`. With a stored `url`:
-  read it once per session, before that session's first publish to it, then
-  republish to it on every update. A publish that is refused is one warning
-  line; the stored `url` is kept.
-- **Pending question.** Written by the orchestrator, in English, when a
-  question waits for the user, then the dashboard republishes; cleared to
-  `null` once answered, then republishes again:
+- **Update.** On first use in a session the page protocol finds or creates
+  the project page, and the dashboard adds its view file when the artifact
+  lacks it. Each update writes the tab's data document. A write or publish
+  that is refused is one warning line.
+- **Pending question.** Written by the orchestrator, in English, as a
+  document of the tab when a question waits for the user and is not a
+  parked step's round on the `page` surface; cleared to `null` once
+  answered:
   `{"id", "where", "title", "question", "options": [{"key", "text"}], "recommended", "why"}`,
   `id` stable and unique per question (e.g. `step5-task150-q1`).
-- **Generator.** Run from the project root; writes the data file into the
-  state folder, or prints the text snapshot with its text flag; exit 0 with a
+- **Generator.** Run from the project root; prints the tab's data, or prints the text snapshot with its text flag; exit 0 with a
   partial model when indexes are missing; a non-zero exit only when it cannot
   write at all.
-- **Chat lines.** One per republish, English, naming the change; the link
-  only on the first publish or when asked.
+- **Chat lines.** One per update, English, naming the change; the link
+  only on the first update of a session or when asked.
 - **Failure contract.** No dashboard failure ever fails, pauses or delays a
   run; no data is invented — unreadable sources are named on the page.
 
 ## Dependencies
 
-- **Artifact tool** (claude.ai): publish, read, list. Absent → one warning,
+- [question-rounds](./question-rounds.md) — the project page's identity, its page protocol and
+  shell; [parked-step-rounds](./parked-step-rounds.md) — the move onto the
+  page and the row link to a parked step's question tab.
+- **Artifact tools** (claude.ai): publish, list, database. Absent → one warning,
   and the run goes on as if the dashboard were off; the text snapshot on
   request still works.
 - **Monitor tool** (deferred): the status watcher. Absent → one warning, and

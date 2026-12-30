@@ -62,6 +62,10 @@ Deliberately out:
   print; the output rules cover gate summaries and closing reports only.
   `/pipeline-check` takes only the plain-language rule, for its finding
   lines.
+- **Where questions are answered.** The question surface — chat, or rounds
+  on the project page — is a separate axis, resolved beside the policy and
+  independent of it ([question-rounds](./question-rounds.md)). The rules below hold on both
+  surfaces except where that document names a page-only rule.
 - **Setting the policy up.** Offering the `Interaction policy` line in
   `/project-setup` belongs to setup-sync, not here.
 - **User-facing documentation.** `README.md`, `docs/reference.md` and the
@@ -88,17 +92,23 @@ cites the files by a path relative to itself, per the home-path guard.
 Three references, each opened only when it can apply:
 
 - **`policy.md`** — the policy line, the flags, the precedence, how a parent
-  run hands its policy down, the argument errors. Read by every interactive
-  feature at argument parsing.
+  run hands its policy down, the argument errors, and the question surface
+  resolved beside the policy. Read by every interactive feature at argument
+  parsing.
 - **`gates.md`** — the three gate classes, the auto-pass summary, and the
   park-else-stop rule for real decisions. Read only when the policy resolves
   to `unattended`; under `attended` every gate waits and the file
   is never opened.
-- **`messages.md`** — the output rules and the question rules. Read by every
-  interactive feature before its first gate, question or closing report.
+- **`messages.md`** — the output rules, the question rules and the round
+  rules. Read by every interactive feature before its first gate, question
+  or closing report.
 
 Later features extend the engine rather than restating it: the
-"is orchestrate mode on?" check that orchestrate-mode adds lives here too.
+"is orchestrate mode on?" check that orchestrate-mode adds lives here too,
+and so do the question surface, the round rules, the project page's
+protocols and its shell that [question-rounds](./question-rounds.md) adds. With those the
+engine carries behaviour of its own, followed on demand and only on the
+`page` surface.
 
 ### The policy and its resolution
 
@@ -207,7 +217,9 @@ policies: only the gate classes depend on the policy.
   the "full draft, verbatim and unabridged" rules — `/runbook-run`'s question
   relay, the subagent and inline contracts, `/task-implement`'s delegated
   relay — and covers `/pipeline-revise`, every amend gate and `/task-add`'s
-  manual-interventions block.
+  manual-interventions block. On the `page` surface the page is the `show`:
+  a gate round carries its full draft, folded after the questions
+  ([question-rounds](./question-rounds.md)).
 - **Soft length.** About 8 lines for a gate summary and about 10 for a
   closing report, exceeded only when the content needs it. Commit SHAs,
   diffstats and file paths are left out unless they matter to the reader's
@@ -224,7 +236,8 @@ policies: only the gate classes depend on the policy.
 These rules hold under both policies.
 
 - **A message that asks ends with its questions.** Nothing follows them: no
-  draft, no legend, no grammar list. Context goes above.
+  draft, no legend, no grammar list. Context goes above. On the `page`
+  surface a gate round's folded draft follows its questions.
 - **Plain language first, identifiers last in parentheses.** Say exactly
   what was not done and why; spend words on meaning, not on task numbers,
   slugs or section anchors the reader does not have in context. Bad: "task
@@ -235,7 +248,7 @@ These rules hold under both policies.
   accept that, or keep the 30-minute rule and add a task for it? (task 42,
   password-auth)".
 - **One ask per stop.** A run collects its questions and asks them together
-  when it stops.
+  when it stops: one round, on either surface.
 
 The templates rewritten to these rules: `/task-implement`'s
 feature-completion proposal; the `task-engine` stale-task prompt; the
@@ -330,6 +343,8 @@ missing `interaction-engine` install is caught by `requires:` at
   rules.
 - [owner-amend-arms](./owner-amend-arms.md) — every amend gate is class 1,
   and the amend evidence and "Amended …" lines are rewritten.
+- [question-rounds](./question-rounds.md) — the question surface, the round rules, and the
+  project page's protocols and shell the engine carries.
 - `scripts/check-home-paths.sh` — every citation of the engine is relative.
 
 ## Open questions

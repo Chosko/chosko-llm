@@ -236,7 +236,11 @@ The orchestrator's result table gains a fifth row, active only under
 question in chat under a `P<n>` handle, commit, continue. The orchestrator
 still compresses and never answers; it stores the block's question and
 options, not an approval-gate draft. Attended runs keep the relay row and
-never reach this one.
+never reach this one. With the question surface `page`, the row publishes
+the block as a round on the step's tab of the project page and prints a
+short pointer instead of the question; a gate's block carries its draft,
+which the page holds, and is recorded as questions, not as an `approval
+gate` item ([parked-step-rounds](./parked-step-rounds.md)).
 
 A parked step is a step whose dependents are not `[x]`, so those become
 unselectable — untouched, not parked. Selection gains one branch: steps remain,
@@ -293,7 +297,9 @@ which answer goes to which question is accepted.
   suppresses the pre-ask for a launch no human sees — a routine, a scheduler,
   an orchestrator that is itself a subagent, which implies it.
 - **Mid-run, in chat.** A parked question is printed under its handle when it
-  is parked. A reply by that handle, or naming the step or task, is its answer:
+  is parked. On the `page` surface the pointer is printed instead, and a
+  Send from the step's tab or `P<n> answered` is the reply: the runner reads
+  the round's answers from the page. A reply by that handle, or naming the step or task, is its answer:
   it is recorded (runbook `Context:` and `[ ]`; task memory) and the item is
   unparked after the current step or task finishes, before the next —
   `[P]`→`[ ]` above the current step is selected next by list order; an
@@ -303,7 +309,9 @@ which answer goes to which question is accepted.
   run never printed; a second answer to an already-answered question — the
   first wins, and changing it is a hand edit of `Context:`; and an answer to
   an `approval gate` item, at the pre-ask or in chat. Both run skills carry
-  exactly that set, stated once in `task-engine`'s `parking.md`.
+  exactly that set, stated once in `task-engine`'s `parking.md`. A gate
+  round on the page is not such an item: it is approved on the page, or in
+  chat only after its draft was shown there.
 - **After the closing report.** Parked items are listed there with their
   question verbatim under their handle; replying by handle is the same act
   as mid-run, and unparks on the next run.
@@ -414,6 +422,8 @@ header policy value outside the two words is an argument error.
   new flags, guarded by `check-routing.sh`.
 - `/follow-ups` (command) — its rules are applied by the closing report; the
   command itself is unchanged.
+- [parked-step-rounds](./parked-step-rounds.md) — parked steps answered in rounds on the project
+  page, and the gate rounds that are not `approval gate` items.
 
 ## Open questions
 
