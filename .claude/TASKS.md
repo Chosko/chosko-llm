@@ -1,6 +1,6 @@
 # Tasks
 
-Last task number: 341
+Last task number: 342
 
 ---
 
@@ -185,6 +185,15 @@ Feature: parallel-runbooks
 Status: [MISSING]
 Target: claude
 Files: commands/runbook-create.md, commands/project-setup.md, .claude/domain/features/runbook-suite.md, .claude/context/runbook-create.md, .claude/context/setup-commands.md, docs/reference.md, README.md, VERSION, CHANGELOG.md
+Preconditions: none
+
+---
+
+## 342. Let a project turn orchestrate mode on by default with a CLAUDE.md line
+
+Status: [MISSING]
+Target: claude
+Files: skills/interaction-engine/references/mode.md, skills/interaction-engine/SKILL.md, skills/orchestrate-mode/SKILL.md, skills/orchestrate-mode/brief.md, commands/project-setup.md, .claude/domain/features/orchestrate-mode.md, VERSION, CHANGELOG.md
 Preconditions: none
 
 ---
