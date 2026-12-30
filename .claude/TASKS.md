@@ -1,6 +1,6 @@
 # Tasks
 
-Last task number: 340
+Last task number: 341
 
 ---
 
@@ -177,5 +177,14 @@ Target: claude
 Files: docs/reference.md, .claude/context/runbook-run-contracts.md, .claude/context/INDEX.md
 Preconditions: 339
 Feature: parallel-runbooks
+
+---
+
+## 341. Kill a stopped unit's processes by worktree path, and stop what a run armed at its end
+
+Status: [MISSING]
+Target: claude
+Files: skills/task-engine/references/worktree.md, skills/task-engine/SKILL.md, skills/runbook-run/references/parallel.md, skills/runbook-run/SKILL.md, skills/task-implement/parallel-runs.md, skills/task-implement/SKILL.md, VERSION, CHANGELOG.md, .claude/context/task-engine.md
+Preconditions: none
 
 ---
