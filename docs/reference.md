@@ -2006,7 +2006,9 @@ so your own content around it is preserved.
 ### `statusline:session-statusline` and `/session-statusline`
 
 The status-bar script, installed to
-`~/.claude/statusline/session-statusline.sh`. Line 1 is the
+`~/.claude/statusline/session-statusline.sh`; `add` prints a prompt for a
+Claude Code session to wire that path into `settings.json`'s `statusLine`
+key, since the CLI never edits `settings.json` itself. Line 1 is the
 session — model, folder, branch (or short SHA when detached), context, cost,
 5-hour usage with the time to its reset, 7-day usage. In a project with
 `.claude/RUNBOOKS.md` or `.claude/TASKS.md`, line 2 adds the current runbook
