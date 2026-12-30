@@ -1,6 +1,6 @@
 # Tasks
 
-Last task number: 342
+Last task number: 343
 
 ---
 
@@ -195,5 +195,14 @@ Status: [MISSING]
 Target: claude
 Files: skills/interaction-engine/references/mode.md, skills/interaction-engine/SKILL.md, skills/orchestrate-mode/SKILL.md, skills/orchestrate-mode/brief.md, commands/project-setup.md, .claude/domain/features/orchestrate-mode.md, VERSION, CHANGELOG.md
 Preconditions: none
+
+---
+
+## 343. Keep orchestrate-mode's area handoffs in a git-ignored folder per conversation until `/session-save` snapshots them
+
+Status: [MISSING]
+Target: claude
+Files: skills/orchestrate-mode/SKILL.md, skills/orchestrate-mode/handoff.md, skills/orchestrate-mode/brief.md, skills/orchestrate-mode/tracked-pending.md, skills/interaction-engine/references/mode.md, skills/interaction-engine/SKILL.md, commands/session-save.md, commands/session-resume.md, commands/session-list.md, commands/session-describe.md, .claude/domain/features/orchestrate-mode.md, .claude/domain/features/session-continuity.md, .claude/domain/features/session-readers.md, VERSION, CHANGELOG.md
+Preconditions: 342
 
 ---
