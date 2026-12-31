@@ -1,6 +1,6 @@
 ---
 name: doc-consolidate
-version: 0.3.1
+version: 0.3.2
 type: skill
 description: Rewrite a rules document — a command or skill body, a feature document, a context file, a CLAUDE.md — or every document under a folder, under the editing discipline, dropping superseded, historical, duplicated and restated statements without changing what it means. Use it on a document that has stratified.
 disable-model-invocation: true
@@ -68,9 +68,9 @@ authoring run leaves its result uncommitted for review) and `--no-push`
 `--no-commit` together stop the run with: `--commit and --no-commit cannot be
 combined. Pick one.`
 
-Also scan for `--attended` and `--unattended` and strip whichever appear.
-The run's interaction policy resolves from them, a policy handed down by a
-parent run and the project's `CLAUDE.md`, per
+Also strip the policy and surface flags `policy.md` lists. The run's
+interaction policy and question surface resolve from them, a policy and
+surface handed down by a parent run and the project's `CLAUDE.md`, per
 `../interaction-engine/references/policy.md`, which holds their argument
 errors. The gate in step 4 is a `design` gate, so under `unattended` a run
 with judgement calls stops there, nothing rewritten; a run with none is not

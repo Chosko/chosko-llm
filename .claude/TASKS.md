@@ -219,7 +219,7 @@ Feature: question-rounds
 
 ## 345. Make every interactive feature accept, strip and hand down `--page` / `--chat`
 
-Status: [MISSING]
+Status: [DONE]
 Target: claude
 Files: commands/domain-setup.md, commands/pipeline-check.md, commands/project-setup.md, commands/refactor-codebase.md, commands/refactor-tests.md, commands/runbook-clean.md, commands/runbook-create.md, commands/runbook-prune.md, commands/session-save.md, commands/task-add.md, commands/task-setup.md, skills/architect/SKILL.md, skills/context-build/SKILL.md, skills/context-convert/SKILL.md, skills/context-update/SKILL.md, skills/doc-consolidate/SKILL.md, skills/follow-ups-resolve/SKILL.md, skills/objective-run/SKILL.md, skills/orchestrate-mode/SKILL.md, skills/pipeline-revise/SKILL.md, skills/product-design/SKILL.md, skills/product-roadmap/SKILL.md, skills/production-plan/SKILL.md, skills/quick-implement/SKILL.md, skills/runbook-run/SKILL.md, skills/task-clean/SKILL.md, skills/task-implement/SKILL.md, skills/task-implement/delegated-runs.md, skills/task-iterate/SKILL.md, VERSION, CHANGELOG.md
 Preconditions: 344

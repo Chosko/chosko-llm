@@ -1,6 +1,6 @@
 ---
 name: project-setup
-version: 0.15.0
+version: 0.15.1
 type: command
 description: Interactive first-time project initialization wizard — gathers every choice up front (VCS, CLAUDE.md content and policy lines, AGENTS.md, task backlog, domain layer, context layer), confirms once, then runs /task-setup, /domain-setup and /context-build in a fixed order. Use it once, on a project the chosko-llm tooling has not been set up on yet.
 disable-model-invocation: true
@@ -31,7 +31,7 @@ requires: skill:interaction-engine
 #   (commit and push the wizard's own artifacts, and run the sub-commands with --commit)
 # Usage without push: /project-setup --commit --no-push
 #   (commit locally only — forwarded to the sub-commands too)
-# Usage with a policy: /project-setup --attended | --unattended
+# Usage with a policy or surface: /project-setup [--attended | --unattended] [--page | --chat]
 #   (forwarded to the sub-commands too)
 
 GOAL
@@ -70,11 +70,12 @@ remaining text is a structure/VCS hint.
   branch before PHASE 3 (EXECUTE) begins. On a conflict, stop the run there:
   report the conflict output and tell the user to resolve manually and
   re-run.
-- `--attended` / `--unattended` → resolve the run's interaction policy from
-  them, a policy handed down by a parent run and the project's `CLAUDE.md`,
-  per `../skills/interaction-engine/references/policy.md`, which holds their
-  argument errors. Hand the resolved policy down to every nested command, as
-  its flag.
+- The policy and surface flags `policy.md` lists → strip them, and resolve
+  the run's interaction policy and question surface from them, a policy and
+  surface handed down by a parent run and the project's `CLAUDE.md`, per
+  `../skills/interaction-engine/references/policy.md`, which holds their
+  argument errors. Hand the resolved policy and surface down to every nested
+  command, as their flags.
 - Under `unattended`, read
   `../skills/interaction-engine/references/gates.md` — this wizard has no
   parking mechanism, its GATHER questions are real decisions, and a stopped
@@ -727,8 +728,8 @@ git commit -m "Initialize project with chosko-llm scaffolding"
   stamps `Layout: flat` into the `INDEX.md` it writes. Never pass `nested` /
   `nested=…` from this wizard.
 - Treat its phases as authoritative — it has its own STOP-and-approve gates,
-  which follow the policy this run hands it; honor them, do not flatten
-  them.
+  which follow the policy and surface this run hands it; honor them, do not
+  flatten them.
 - It creates CLAUDE.md if missing and adds its navigation instruction at the
   top (additive to anything Steps 1-4b wrote) — that instruction points at
   `.claude/context/INDEX.md`, which is the entry point in either layout, so

@@ -1,6 +1,6 @@
 ---
 name: task-implement
-version: 1.15.1
+version: 1.15.2
 type: skill
 description: Implement one or more tasks from the project's backlog end-to-end — tests first, status flipped in TASKS.md, one commit and one push per task, with optional review rounds and per-task subagents; `--unattended` parks a task at a question instead of halting the run; `--parallel` runs several delegated tasks at once, each in its own worktree. Use it once a task is written; stage 6 of the pipeline: turns a task body into code, the last stage.
 requires: skill:task-engine, skill:interaction-engine, command:follow-ups
@@ -30,6 +30,7 @@ project-policy: line:Parallel policy=off|max, line:Parallel-safe files for /task
 #        /task-implement <args> --unattended  (park a task at a question instead of halting; pre-ask the list's parked tasks first)
 #        /task-implement <args> --unattended --skip-parked  (no pre-ask; a parked task with no answer is skipped)
 #        /task-implement <args> --attended    (every gate waits, whatever CLAUDE.md says)
+#        /task-implement <args> --page | --chat   (where this run's questions are answered)
 #        /task-implement <args> --dashboard | --no-dashboard  (live progress page on/off for this run)
 # Examples: /task-implement 12
 #           /task-implement 12 13 14
@@ -199,13 +200,14 @@ appear:
   `./review-rounds.md` is never opened, no loop runs, nothing new is asked,
   and the output says nothing about reviewing.
 
-**Interaction-policy flags.** Scan for the optional `--attended`,
-`--unattended` and `--skip-parked` flags and strip whichever appear.
+**Interaction-policy flags.** Strip the policy and surface flags
+`policy.md` lists and the optional `--skip-parked` flag.
 
-- Resolve the run's interaction policy from the first two, a policy handed
-  down by the parent run and the project's `CLAUDE.md`, per
-  `../interaction-engine/references/policy.md`, which also holds their
-  argument errors; read `CLAUDE.md` here if it has not been read yet.
+- Resolve the run's interaction policy and question surface from the policy
+  and surface flags, a policy and surface handed down by the parent run and
+  the project's `CLAUDE.md`, per `../interaction-engine/references/policy.md`, which also
+  holds their argument errors; read `CLAUDE.md` here if it has not been read
+  yet.
 - UNATTENDED is true when the policy resolves to `unattended`; under
   `attended`, nothing in this skill changes.
 - `--skip-parked` sets SKIP_PARKED = true and suppresses PRE-FLIGHT step

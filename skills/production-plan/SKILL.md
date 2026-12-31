@@ -1,6 +1,6 @@
 ---
 name: production-plan
-version: 0.4.1
+version: 0.4.2
 type: skill
 description: Write the production plan into .claude/PLAN.md — which low-level feature belongs to which milestone, in what order and after what — confirming each feature's dependency edges with the user. Use it once features are architected and before their tasks are written; stage 4 of the pipeline: sequences feature documents into a plan; its output is what /production-status reads.
 requires: skill:interaction-engine
@@ -26,7 +26,7 @@ requires: skill:interaction-engine
 #        /production-plan amend "<change>"       (reconcile only the features, edges or milestones the change names)
 #        /production-plan --no-commit            (write the plan, run no git command)
 #        /production-plan --no-push              (commit the plan, skip the push)
-#        /production-plan <args> --attended | --unattended
+#        /production-plan <args> [--attended | --unattended] [--page | --chat]
 
 GOAL
 
@@ -76,9 +76,10 @@ ARGUMENT PARSING
 2. **`--no-push`.** Strip it. NO_PUSH only matters when COMMIT is true: it
    skips the pull-at-start / re-sync / push steps of the commit-and-push
    protocol while still committing as always.
-3. **`--attended` / `--unattended`.** Strip whichever appear. Resolve the
-   run's interaction policy from them, a policy handed down by a parent run
-   and the project's `CLAUDE.md`, per
+3. **Policy and surface flags.** Strip the policy and surface flags
+   `policy.md` lists. Resolve the run's interaction policy and question
+   surface from them, a policy and surface handed down by a parent run and
+   the project's `CLAUDE.md`, per
    `../interaction-engine/references/policy.md`, which holds their argument
    errors.
    - Each gate carries its class tag

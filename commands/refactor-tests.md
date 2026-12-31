@@ -1,6 +1,6 @@
 ---
 name: refactor-tests
-version: 0.4.0
+version: 0.4.1
 type: command
 description: Split oversized test files into smaller, focused files, running the test suite before and after each split so the baseline stays green. Use it when a test file has grown past a readable size; splitting only — no renaming, deduplication, import sorting or constant extraction.
 disable-model-invocation: true
@@ -53,9 +53,9 @@ STEP 1) — run `git pull` on the current branch. A conflict stops the run
 immediately; report the conflict output and tell the user to resolve
 manually and re-run.
 
-Also parse the optional `--attended` and `--unattended` flags and strip
-whichever appear. The run's interaction policy resolves from them, a policy
-handed down by a parent run and the project's `CLAUDE.md`, per
+Also strip the policy and surface flags `policy.md` lists. The run's
+interaction policy and question surface resolve from them, a policy and
+surface handed down by a parent run and the project's `CLAUDE.md`, per
 `../skills/interaction-engine/references/policy.md`, which holds their
 argument errors; under `unattended`, read
 `../skills/interaction-engine/references/gates.md`. Read

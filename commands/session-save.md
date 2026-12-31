@@ -1,6 +1,6 @@
 ---
 name: session-save
-version: 0.5.0
+version: 0.6.0
 type: command
 description: Capture what this conversation knows — what was tried, what failed, what was left alone on purpose, which files are half-finished and the exact next step — into a timestamped handoff file under .claude/sessions/. Use it before a conversation ends with work in flight.
 requires: skill:interaction-engine
@@ -17,7 +17,7 @@ project-policy: vcs:rm
 # Usage: /session-save
 #        /session-save <slug>
 #        /session-save [<slug>] --no-commit  (write the handoff, skip the commit and push)
-#        /session-save [<slug>] --attended | --unattended
+#        /session-save [<slug>] [--attended | --unattended] [--page | --chat]
 #        /session-save [<slug>] --no-push    (commit as usual, skip the push)
 #        /session-save [<slug>] --commit     (accepted; changes nothing — the default already commits)
 # Examples: /session-save
@@ -50,6 +50,7 @@ $ARGUMENTS
    | `--no-push` | Set NO_PUSH = true. Commit as usual, skip the pull/re-sync/push. |
    | `--commit` | Accepted and changes nothing — COMMIT is already true. |
    | `--attended` / `--unattended` | The interaction policy, resolved with a parent's policy and the project's `CLAUDE.md` per `../skills/interaction-engine/references/policy.md`, which holds their argument errors. Under `unattended`, read `../skills/interaction-engine/references/gates.md`. |
+   | `--page` / `--chat` | The question surface for this run, resolved with a parent's surface and the project's `CLAUDE.md` per `../skills/interaction-engine/references/policy.md`, which holds their argument errors. Accepted and stripped with the policy flags, as `policy.md` lists them; this command does not ask on the page. |
 
 2. Read `../skills/interaction-engine/references/messages.md` before the first
    question; every question and the closing report follow it.

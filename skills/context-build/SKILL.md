@@ -1,6 +1,6 @@
 ---
 name: context-build
-version: 0.6.1
+version: 0.6.2
 type: skill
 description: Build a navigation context layer under .claude/context/ — an INDEX.md plus one context file per area of the codebase — so future sessions read a map instead of the source. Use it once on a project with no layer yet; flat by default, nested on request. Restructuring a layer is /context-convert's job.
 replaces: command:context-build
@@ -36,9 +36,10 @@ argument below. Whatever text remains afterwards is the structure hint.
 - `--no-push` → NO_PUSH = true. It matters only when COMMIT is true: it skips
   the pull-at-start / re-sync / push steps of the commit-and-push protocol;
   the commit still happens.
-- `--attended` / `--unattended` → strip whichever appear.
-  - Resolve the run's interaction policy from them, a policy handed down by a
-    parent run and the project's `CLAUDE.md`, per
+- The policy and surface flags `policy.md` lists → strip them.
+  - Resolve the run's interaction policy and question surface from them, a
+    policy and surface handed down by a parent run and the project's
+    `CLAUDE.md`, per
     `../interaction-engine/references/policy.md`, which holds their argument
     errors.
   - Under `unattended`, read `../interaction-engine/references/gates.md`.

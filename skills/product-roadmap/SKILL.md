@@ -1,6 +1,6 @@
 ---
 name: product-roadmap
-version: 0.5.1
+version: 0.5.2
 type: skill
 description: Write the product's roadmap into .claude/domain/product-roadmap.md — ordered milestones, each with a goal, exit criteria, rationale and the scope slices it takes from each high-level feature. Use it once the design exists, or from a bare description, and re-run it to revise; stage 2 of the pipeline: turns the design into ordered milestones; its output is /architect's input.
 requires: skill:interaction-engine
@@ -25,7 +25,7 @@ requires: skill:interaction-engine
 #        /product-roadmap amend "<change>"       (one pinned change to named milestone lines, no conversation)
 #        /product-roadmap --no-commit            (write the roadmap, run no git command)
 #        /product-roadmap --no-push              (commit the roadmap, skip the push)
-#        /product-roadmap <args> --attended | --unattended
+#        /product-roadmap <args> [--attended | --unattended] [--page | --chat]
 
 GOAL
 Produce an **ordered list of milestones**. Each one states the outcome it
@@ -76,9 +76,10 @@ ARGUMENT PARSING
 2. **`--no-push`.** Strip it if present. NO_PUSH matters only when COMMIT is
    true: skip the pull at start, the pre-push re-sync and the push, and still
    commit as always.
-3. **`--attended` / `--unattended`.** Strip whichever appear. Resolve the
-   run's interaction policy from them, a policy handed down by a parent run
-   and the project's `CLAUDE.md`, per
+3. **Policy and surface flags.** Strip the policy and surface flags
+   `policy.md` lists. Resolve the run's interaction policy and question
+   surface from them, a policy and surface handed down by a parent run and
+   the project's `CLAUDE.md`, per
    `../interaction-engine/references/policy.md`, which holds their argument
    errors.
    - Each gate carries its class tag

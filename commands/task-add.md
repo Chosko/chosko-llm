@@ -1,6 +1,6 @@
 ---
 name: task-add
-version: 2.6.2
+version: 2.6.3
 type: command
 description: Plan one new task with the user and write it to the backlog — a summary block in TASKS.md plus a body file — from a prose description or from an /architect feature document. Use it for any new unit of work; stage 5 of the pipeline: turns a feature document into tasks; its output is /task-implement's input.
 requires: skill:task-engine, skill:interaction-engine
@@ -33,7 +33,7 @@ requires: skill:task-engine, skill:interaction-engine
 # Usage: /task-add [--short] [--no-split] [--before <N> | --after <N>] [--no-commit] [--no-push] <free-form description of the task>
 #        /task-add feature=<slug> [--no-split] [--before <N> | --after <N>] [--no-commit] [--no-push] [scope-narrowing text]
 #        /task-add feature=<slug> --single [--before <N> | --after <N>] [--no-commit] [--no-push] <description of the one task>
-#        /task-add <any of the above> --attended | --unattended
+#        /task-add <any of the above> [--attended | --unattended] [--page | --chat]
 # Example: /task-add fix the URL normalization so two LinkedIn URLs dedupe
 # Example: /task-add --short document the current deployment method
 # Example: /task-add --no-split add CSV export and PDF export commands
@@ -77,9 +77,9 @@ everything they gate, are
 Scan `$ARGUMENTS` for them before PHASE 1 and strip whichever appear; what
 is left, after the flags below are stripped too, is the task description.
 
-Also scan for the optional `--attended` and `--unattended` flags and strip
-whichever appear. The run's interaction policy resolves from them, a policy
-handed down by a parent run and the project's `CLAUDE.md`, per
+Also strip the policy and surface flags `policy.md` lists. The run's
+interaction policy and question surface resolve from them, a policy and
+surface handed down by a parent run and the project's `CLAUDE.md`, per
 `../skills/interaction-engine/references/policy.md`, which also holds their
 argument errors. When it resolves to `unattended`, read
 `../skills/interaction-engine/references/gates.md`: each gate below carries

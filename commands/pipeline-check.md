@@ -1,6 +1,6 @@
 ---
 name: pipeline-check
-version: 0.3.1
+version: 0.3.2
 type: command
 description: Report structural drift across the pipeline's indexes — FEATURES.md, TASKS.md, PLAN.md and RUNBOOKS.md — as findings grouped by artifact, each with its severity and the one command that fixes it. Use it when an index looks out of step with another, or before revising planned work.
 requires: skill:pipeline-engine, skill:interaction-engine
@@ -13,7 +13,7 @@ requires: skill:pipeline-engine, skill:interaction-engine
 # fixes it. Read-only (see READ-ONLY).
 # Usage: /pipeline-check
 #        /pipeline-check feature=<slug>      (scope to that feature and the tasks and plan edges naming it)
-#        /pipeline-check <args> --attended | --unattended   (accepted; this command has no gate)
+#        /pipeline-check <args> [--attended | --unattended] [--page | --chat]   (accepted; this command has no gate)
 # Examples: /pipeline-check
 #           /pipeline-check feature=password-auth
 
@@ -48,10 +48,11 @@ command does differently.
 ARGUMENT PARSING
 
 - Scan `$ARGUMENTS` for `feature=<slug>`; set FEATURE to the slug and strip it.
-- Strip `--attended` and `--unattended`. They have no effect here — this
-  command has no gate and asks nothing — and are accepted so a parent can hand
-  its policy down. `../skills/interaction-engine/references/policy.md`
-  § *Argument errors* still applies to the pair. The only interaction-engine
+- Strip the policy and surface flags `policy.md` lists. They have no effect
+  here — this command has no gate and asks nothing — and are accepted so a
+  parent can hand its policy and surface down.
+  `../skills/interaction-engine/references/policy.md` still holds their
+  argument errors. The only interaction-engine
   rule that reaches this command is the plain-language rule, through
   `lint.md`'s templates.
 - Anything else in `$ARGUMENTS` is not a recognised argument: say so in one

@@ -1,6 +1,6 @@
 ---
 name: architect
-version: 0.14.1
+version: 0.14.2
 type: skill
 description: Turn high-level features into low-level feature documents under .claude/domain/features/, indexed in .claude/FEATURES.md and grounded in the technical direction or the existing code. Use it from a design section, named features or a bare prompt, or to amend an existing document; stage 3 of the pipeline: turns a design section into feature documents; its output is /task-add's input.
 requires: skill:interaction-engine
@@ -37,7 +37,7 @@ requires: skill:interaction-engine
 #        /architect amend feature=<slug>[,<slug>...] "<change>"  (targeted change to one or more feature documents)
 #        /architect <args> --no-commit     (write everything, run no git command)
 #        /architect <args> --no-push       (commit what this run wrote, skip the push)
-#        /architect <args> --attended | --unattended
+#        /architect <args> [--attended | --unattended] [--page | --chat]
 
 GOAL
 - Decide how a feature will be built, grounded in the code that already
@@ -99,9 +99,9 @@ Scan `$ARGUMENTS` and strip each flag found:
 - `--no-push` → NO_PUSH = true. It only matters when COMMIT is true: skip the
   pull at start, the pre-push re-sync and the push, still committing as
   always.
-- `--attended` / `--unattended` → resolve the run's interaction policy from
-  them, a policy handed down by a parent run and the project's `CLAUDE.md`,
-  per `../interaction-engine/references/policy.md`, which holds their
+- The policy and surface flags `policy.md` lists → strip them, and resolve
+  the run's interaction policy and question surface from them, a policy and
+  surface handed down by a parent run and the project's `CLAUDE.md`, per `../interaction-engine/references/policy.md`, which holds their
   argument errors. Each gate below carries its class tag
   (`../interaction-engine/references/gates.md`). This skill cannot park: a
   run that stops on what waits leaves only the PHASE 2 progress marker

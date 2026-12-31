@@ -1,6 +1,6 @@
 ---
 name: objective-run
-version: 0.1.0
+version: 0.1.1
 type: skill
 description: Work toward one stated objective in rounds — checkable success criteria first, then each round a fresh worker subagent does one piece of work and commits and a fresh checker marks every criterion met or not met with evidence — until all are met or a time or no-progress limit stops it, recorded in a committed log a later session resumes. Use it for an outcome, not a task list.
 requires: skill:interaction-engine, skill:runbook-run
@@ -16,7 +16,7 @@ requires: skill:interaction-engine, skill:runbook-run
 # made stale, which the closing report proposes as follow-ups.
 # Usage: /objective-run "<objective>" [--max-time <duration>] [--max-rounds <N>]
 #        /objective-run <id>                       (resume a running run)
-#        /objective-run <args> --attended | --unattended
+#        /objective-run <args> [--attended | --unattended] [--page | --chat]
 # Examples: /objective-run "the importer passes every fixture under tests/fixtures/"
 #           /objective-run "the docs build with no warnings" --max-time 2h
 #           /objective-run "the CLI help matches docs/reference.md" --max-rounds 5
@@ -58,7 +58,8 @@ Strip these, in any position:
 - `--max-rounds <N>` — a positive integer, default 3: the run stops after
   `N` consecutive rounds without progress. Anything else stops with
   `--max-rounds needs a positive integer.`
-- `--attended` / `--unattended` — the interaction policy, resolved per
+- The policy and surface flags `policy.md` lists — strip them; the
+  interaction policy and question surface resolve per
   `../interaction-engine/references/policy.md`, which holds their argument
   errors.
 
@@ -157,7 +158,9 @@ Spawn a fresh subagent. Its prompt, in this order:
   needs. Name the run (`objective <id>`) and the round. State
   *This run is unattended: a question about the work parks this round's work,
   and a skill you invoke reads it as unattended too.* — under every policy,
-  because a worker's question is parked under every policy.
+  because a worker's question is parked under every policy. Beside it, state
+  the run's resolved surface: *Questions are answered in chat* or
+  *Questions are answered on the page*.
 - **The objective**, verbatim, and **the criteria** with their latest
   verdicts and evidence, from the log.
 - **The rounds so far** — each round's `Worker:` and `Checker:` lines from

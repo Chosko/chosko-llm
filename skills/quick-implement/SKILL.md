@@ -1,6 +1,6 @@
 ---
 name: quick-implement
-version: 0.2.2
+version: 0.2.3
 type: skill
 description: Take one small change from conversation to commit in a single run — a spec conversation with a drift check against the documented design, one gate, then tests first and one commit holding the change and its spec file under .claude/specs/ — with no backlog entry. Use it for a change one person can describe and one commit can hold; anything bigger goes to /task-add.
 requires: skill:task-engine, skill:interaction-engine, command:follow-ups
@@ -18,7 +18,7 @@ requires: skill:task-engine, skill:interaction-engine, command:follow-ups
 #        /quick-implement "<change>" feature=<slug>   (read that feature document as context)
 #        /quick-implement "<change>" --review         (review the change before committing it)
 #        /quick-implement "<change>" --review --rounds N
-#        /quick-implement "<change>" --attended | --unattended
+#        /quick-implement "<change>" [--attended | --unattended] [--page | --chat]
 # Examples: /quick-implement "make the export button disabled while a download runs"
 #           /quick-implement "add a --json flag to the list command" feature=cli-output --review
 
@@ -99,7 +99,8 @@ Strip these from the arguments, in any position:
   cap, a positive integer, default 1; `--rounds` without `--review` stops
   with `--rounds requires --review.`, and a non-integer with
   `--rounds needs a positive integer.`
-- `--attended` / `--unattended` — the interaction policy, resolved per
+- The policy and surface flags `policy.md` lists — strip them; the
+  interaction policy and question surface resolve per
   `../interaction-engine/references/policy.md`, which holds their argument
   errors. Under `unattended`, also read
   `../interaction-engine/references/gates.md`.

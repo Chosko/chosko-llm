@@ -1,6 +1,6 @@
 ---
 name: runbook-create
-version: 0.11.0
+version: 0.12.0
 type: command
 description: Author a runbook — an ordered list of self-contained prompts under .claude/runbooks/, indexed in .claude/RUNBOOKS.md — from this conversation's follow-up list or a free-form description, or append steps to one. Use it to hand ordered work to later sessions that lack this conversation's context.
 requires: skill:runbook-run, skill:interaction-engine
@@ -36,7 +36,7 @@ project-policy: line:Parallel policy=off|max, line:Runbook review policy=auto|of
 #        /runbook-create <args> --no-commit  (write the runbook, skip the commit and push)
 #        /runbook-create <args> --no-push    (commit as usual, skip the push)
 #        /runbook-create <args> --commit     (accepted; changes nothing — the default already commits)
-#        /runbook-create <args> --attended | --unattended
+#        /runbook-create <args> [--attended | --unattended] [--page | --chat]
 # Examples: /runbook-create implement-ecc-import
 #           /runbook-create --append implement-ecc-import
 #           /runbook-create --append 3 --before 4
@@ -74,6 +74,7 @@ is left is the target name or the free-form description.
 | `--no-push` | Set NO_PUSH = true. Commit as usual, skip the pull/re-sync/push. |
 | `--commit` | Accepted and changes nothing — COMMIT is already true. |
 | `--attended` / `--unattended` | The interaction policy for this run, resolved with a parent's policy and the project's `CLAUDE.md` per `../skills/interaction-engine/references/policy.md`, which holds their argument errors. Under `unattended`, read `../skills/interaction-engine/references/gates.md` — this command has no parking mechanism, and a stopped run writes nothing. It is not the runbook's own `Execution policy:` header, which this command writes only on request. |
+| `--page` / `--chat` | The question surface for this run, resolved with a parent's surface and the project's `CLAUDE.md` per `../skills/interaction-engine/references/policy.md`, which holds their argument errors. Accepted and stripped with the policy flags, as `policy.md` lists them; this command does not ask on the page. |
 
 Read `../skills/interaction-engine/references/messages.md` before the first
 question or gate; the questions, the gate summary and the closing report

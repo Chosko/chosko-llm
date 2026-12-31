@@ -1,6 +1,6 @@
 ---
 name: pipeline-revise
-version: 1.2.2
+version: 1.2.3
 type: skill
 description: Revise already-planned work — a set of changes to feature documents, tasks, plan edges and runbook steps — through the owners of every artifact they reach, as one numbered plan behind one gate. Use it for any change to work that is already planned, from one wording fix to a list of amendments, deletions, insertions and reorders.
 requires: skill:pipeline-engine, skill:architect, skill:task-engine, skill:runbook-run, skill:product-design, skill:production-plan, skill:product-roadmap, skill:interaction-engine
@@ -11,9 +11,9 @@ requires: skill:pipeline-engine, skill:architect, skill:task-engine, skill:runbo
 # owners of every artifact it reaches, as one numbered plan behind one
 # gate. --catch-up amends the documentation to match code that has
 # already landed.
-# Usage: /pipeline-revise "<change set>" [--no-commit] [--no-push] [--attended | --unattended]
-#        /pipeline-revise <anchor> "<change>" [--no-commit] [--no-push] [--attended | --unattended]
-#        /pipeline-revise --catch-up <spec-path | "<landed change>"> [--no-commit] [--no-push] [--attended | --unattended]
+# Usage: /pipeline-revise "<change set>" [--no-commit] [--no-push] [--attended | --unattended] [--page | --chat]
+#        /pipeline-revise <anchor> "<change>" [--no-commit] [--no-push] [--attended | --unattended] [--page | --chat]
+#        /pipeline-revise --catch-up <spec-path | "<landed change>"> [--no-commit] [--no-push] [--attended | --unattended] [--page | --chat]
 #        anchor: feature=<slug> | task=<N> | runbook=<id|name|id-name> step=<n>
 # Examples: /pipeline-revise task=42 "Hints: point at the new loader"
 #           /pipeline-revise "drop the contact URL from the user-agent (source-inventory, line 178); delete task 214; strike runbook 3 step 9"
@@ -55,7 +55,7 @@ SUPPORTING FILES (read on demand — not up front)
 
 | Read this file | Exactly when |
 | -------------- | ------------ |
-| `../interaction-engine/references/policy.md` | Every run, at ARGUMENT PARSING, to resolve the interaction policy. |
+| `../interaction-engine/references/policy.md` | Every run, at ARGUMENT PARSING, to resolve the interaction policy and surface. |
 | `../interaction-engine/references/messages.md` | Every run, before the gate — the gate, the closing follow-up gate and the report follow it. |
 | `../interaction-engine/references/gates.md` | The policy resolved to `unattended`. |
 | `./amend.md` | WORKFLOW step 3 classifies an item as amend. |
@@ -81,12 +81,14 @@ ARGUMENT PARSING
    - `--commit` with `--no-commit` stops the run with:
      `--commit and --no-commit cannot be combined. Pick one.`
    - What each flag does is COMMITTING.
-2. **Policy flags.** Strip `--attended` and `--unattended`, whichever appear.
-   - Resolve the run's interaction policy from them, a policy handed down by
-     a parent run and the project's `CLAUDE.md`, per
-     `../interaction-engine/references/policy.md`, which holds their argument
-     errors.
-   - Hand the policy down to every owner the run drives, as the flag.
+2. **Policy and surface flags.** Strip the policy and surface flags
+   `policy.md` lists.
+   - Resolve the run's interaction policy and question surface from them, a
+     policy and surface handed down by a parent run and the project's
+     `CLAUDE.md`, per `../interaction-engine/references/policy.md`, which
+     holds their argument errors.
+   - Hand the policy and surface down to every owner the run drives, as their
+     flags.
    - This skill has no parking mechanism
      (`../interaction-engine/references/gates.md`); a stopped run writes
      nothing.

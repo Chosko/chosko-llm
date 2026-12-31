@@ -1,6 +1,6 @@
 ---
 name: context-update
-version: 1.7.0
+version: 1.7.1
 type: skill
 description: Update an existing navigation context layer after code changes — by default only the context files the commits since INDEX.md's Last updated date touched — then commit and push what it updated. Use it after landing code a context file describes.
 replaces: command:context-update
@@ -134,9 +134,10 @@ P.3 Parse $ARGUMENTS. Each flag below is optional; when present, act on it
     skip the pull-at-start / re-sync / push steps of PHASE 3's
     commit-and-push protocol, still committing as always.
 
-    --attended / --unattended:
-    - Resolve the run's interaction policy from them, a policy handed down by
-      a parent run and the project's `CLAUDE.md`, per
+    The policy and surface flags `policy.md` lists:
+    - Strip them, and resolve the run's interaction policy and question
+      surface from them, a policy and surface handed down by a parent run
+      and the project's `CLAUDE.md`, per
       `../interaction-engine/references/policy.md`, which holds their
       argument errors.
     - Under `unattended`, read `../interaction-engine/references/gates.md`.

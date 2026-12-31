@@ -1,6 +1,6 @@
 ---
 name: task-clean
-version: 0.12.0
+version: 0.12.1
 type: skill
 description: Prune tasks in a terminal status from the backlog by archiving them — each summary block leaves TASKS.md and the body moves to .claude/tasks/archive/<N>.md, never deleted. Use it when finished tasks clutter the backlog; a backfill mode recovers, from git history, bodies earlier runs deleted.
 replaces: command:task-clean
@@ -18,7 +18,7 @@ project-policy: vcs:mv, vcs:show, vcs:branch
 #        /task-clean <STATUS> [<STATUS> ...]
 #        /task-clean --backfill                   (recover bodies earlier runs deleted)
 #        /task-clean [<STATUS> ...] --no-commit   (write changes, skip the commit and push)
-#        /task-clean <any of the above> --attended | --unattended   (every gate here waits either way)
+#        /task-clean <any of the above> [--attended | --unattended] [--page | --chat]   (every gate here waits either way)
 #        /task-clean [<STATUS> ...] --no-push     (commit as usual, skip the push)
 # Examples: /task-clean
 #           /task-clean DONE
@@ -44,9 +44,10 @@ $ARGUMENTS
 1. Before PHASE 1, scan `$ARGUMENTS` for `--commit`, `--no-commit` and
    `--no-push` and strip whichever appear. Those flags, and everything they
    gate, are `../task-engine/references/commit.md`.
-2. Scan for `--attended` and `--unattended` and strip whichever appear.
-   - Resolve the run's interaction policy from them, a policy handed down by
-     a parent run and the project's `CLAUDE.md`, per
+2. Strip the policy and surface flags `policy.md` lists.
+   - Resolve the run's interaction policy and question surface from them, a
+     policy and surface handed down by a parent run and the project's
+     `CLAUDE.md`, per
      `../interaction-engine/references/policy.md`, which also holds their
      argument errors.
    - Every gate here is `destructive`, so the policy changes no gate: under

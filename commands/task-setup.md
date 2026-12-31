@@ -1,6 +1,6 @@
 ---
 name: task-setup
-version: 2.1.5
+version: 2.1.6
 type: command
 description: Initialize the project's task backlog — creates .claude/TASKS.md, the .claude/tasks/ directory and the test-dispatch wrappers under .claude/external/. Run it once on a project before its first /task-add; a re-run only creates what is missing.
 disable-model-invocation: true
@@ -22,7 +22,7 @@ requires: skill:interaction-engine, skill:task-engine, command:task-add
 # Usage: /task-setup                     (leaves the scaffolding uncommitted)
 # Usage: /task-setup --commit            (commit and push the scaffolding this run wrote)
 # Usage: /task-setup --commit --no-push  (commit locally, skip the push)
-# Usage: /task-setup <any of the above> --attended | --unattended
+# Usage: /task-setup <any of the above> [--attended | --unattended] [--page | --chat]
 
 GOAL
 
@@ -61,15 +61,15 @@ WORKFLOW
 Before anything else, parse $ARGUMENTS:
 - `--commit` → COMMIT = true. Default COMMIT = false: the run leaves its
   scaffolding uncommitted.
-- `--attended` / `--unattended` → strip whichever appear.
+- The policy and surface flags `policy.md` lists → strip them.
 - `--no-push` → NO_PUSH = true. It matters only when COMMIT is true: skip the
   pull at start, the pre-push re-sync and the push, still committing as
   always. When COMMIT is false there is nothing to push regardless.
 
 Then:
-- Resolve the run's interaction policy from the `--attended` /
-  `--unattended` flags, a policy handed down by a parent run and the
-  project's `CLAUDE.md`, per
+- Resolve the run's interaction policy and question surface from those
+  flags, a policy and surface handed down by a parent run and the project's
+  `CLAUDE.md`, per
   `../skills/interaction-engine/references/policy.md`, which also holds their
   argument errors.
   - Under `unattended`, read

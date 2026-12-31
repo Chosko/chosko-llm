@@ -1,6 +1,6 @@
 ---
 name: task-iterate
-version: 0.3.2
+version: 0.3.3
 type: skill
 description: Triage review findings it did not produce — fix, defer or reject each one, apply the fixes and record why the rest were not — on an uncommitted tree, a branch or a pull request. Use it after /task-review has reported; /task-implement's review rounds run it in-session between the review and the task's single commit.
 requires: skill:interaction-engine
@@ -30,7 +30,7 @@ project-policy: vcs:branch
 #        /task-iterate <args> spec=<path>     (measure against a spec file instead of a task)
 #        /task-iterate <args> --no-commit     (apply the fixes, commit nothing)
 #        /task-iterate <args> --no-push       (commit as usual, skip the push)
-#        /task-iterate <args> --attended | --unattended
+#        /task-iterate <args> [--attended | --unattended] [--page | --chat]
 # Examples: /task-iterate
 #           /task-iterate feature/password-auth
 #           /task-iterate 214
@@ -115,8 +115,9 @@ request) or any history-rewriting or hook-skipping git flag (`--amend`,
      default.
    - `--no-push` — commit as usual, skip the pull-at-start and the
      re-sync/push.
-   - `--attended` / `--unattended` — the interaction policy. Resolve it with a
-     policy handed down by the caller and the project's `CLAUDE.md` per
+   - The policy and surface flags `policy.md` lists — strip them. Resolve the
+     interaction policy and question surface from them, a policy and surface
+     handed down by the caller and the project's `CLAUDE.md`, per
      `../interaction-engine/references/policy.md`, which also holds their
      argument errors. This skill has no parking mechanism
      (`../interaction-engine/references/gates.md`); a stopped run applies

@@ -1,6 +1,6 @@
 ---
 name: runbook-prune
-version: 0.2.2
+version: 0.3.0
 type: command
 description: Prune the finished steps out of one runbook — remove every [x] step and record its id on the body's Archive: line, so a surviving dependency and the index's step count still resolve. Use it to shrink a long-running runbook without renumbering a step or touching a pending one.
 disable-model-invocation: true
@@ -23,7 +23,7 @@ requires: skill:runbook-run, skill:interaction-engine
 # Usage: /runbook-prune <id|name|id-name>
 #        /runbook-prune <id|name|id-name> --no-commit   (prune, skip the commit and push)
 #        /runbook-prune <id|name|id-name> --no-push     (commit as usual, skip the push)
-#        /runbook-prune <id|name|id-name> --attended | --unattended   (the gate waits either way)
+#        /runbook-prune <id|name|id-name> [--attended | --unattended] [--page | --chat]   (the gate waits either way)
 # Examples: /runbook-prune ecc-import-landing
 #           /runbook-prune 1
 #           /runbook-prune 1-ecc-import-landing
@@ -55,6 +55,7 @@ ARGUMENT NOTE
 | `--no-commit` | Set NO_COMMIT = true. Prune the body and rewrite the index, but make no commit and no push. |
 | `--no-push` | Set NO_PUSH = true. Commit as usual, skip the pull/re-sync/push. |
 | `--attended` / `--unattended` | The interaction policy for this run, resolved with a parent's policy and the project's `CLAUDE.md` per `../skills/interaction-engine/references/policy.md`, which holds their argument errors. The one gate here is `destructive` (`../skills/interaction-engine/references/gates.md`); a run stopped there writes nothing. |
+| `--page` / `--chat` | The question surface for this run, resolved with a parent's surface and the project's `CLAUDE.md` per `../skills/interaction-engine/references/policy.md`, which holds their argument errors. Accepted and stripped with the policy flags, as `policy.md` lists them; this command does not ask on the page. |
 
 - Read `../skills/interaction-engine/references/messages.md` before the gate;
   the closing report follows its output rules.

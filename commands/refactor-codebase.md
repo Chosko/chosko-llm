@@ -1,6 +1,6 @@
 ---
 name: refactor-codebase
-version: 0.4.0
+version: 0.4.1
 type: command
 description: Refactor a codebase by applying clean-code principles — extract constants and enums, eliminate duplication, split oversized files, clean imports, rename ambiguous identifiers — without changing observable behaviour, plan-first and test-suite-protected. Use it on a codebase that works but has grown untidy, whole or limited to a scope or a single concern.
 disable-model-invocation: true
@@ -80,9 +80,10 @@ P.2 Parse $ARGUMENTS:
     the current branch. A conflict stops the run immediately; report the
     conflict output and tell the user to resolve manually and re-run.
 
-    --attended / --unattended (optional flags) — strip whichever appears.
-    The run's interaction policy resolves from them, a policy handed down
-    by a parent run and the project's `CLAUDE.md`, per
+    The policy and surface flags `policy.md` lists (optional) — strip
+    them. The run's interaction policy and question surface resolve from
+    them, a policy and surface handed down by a parent run and the
+    project's `CLAUDE.md`, per
     `../skills/interaction-engine/references/policy.md`, which holds their
     argument errors; under `unattended`, read
     `../skills/interaction-engine/references/gates.md`. Read

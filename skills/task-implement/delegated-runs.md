@@ -109,6 +109,9 @@ It carries four things:
      - Under UNATTENDED the agent parks the task instead, per
        `../task-engine/references/parking.md`, and returns `[PARKED]` as
        its terminal status;
+   - the run's question surface as ARGUMENT PARSING resolved it — carried
+     in the flag list as `--page` or `--chat`, beside the policy flag, per
+     `../interaction-engine/references/policy.md` § *The question surface*;
    - the held answer for this task — only when the task is `[PARKED]` and
      the parent holds one from the pre-ask or from chat (§ *Between
      delegated tasks* step 2a): one answer, for the one task the prompt

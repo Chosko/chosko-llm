@@ -1,6 +1,6 @@
 ---
 name: product-design
-version: 0.9.1
+version: 0.9.2
 type: skill
 description: Design a product from the ground up with the user, writing the product design, the technical direction and an optional business model under .claude/domain/, resumable across sessions. Use it on a greenfield or brownfield product before anything is architected; stage 1 of the pipeline: turns a product idea into design documents; its output is /architect's input.
 requires: skill:interaction-engine
@@ -26,7 +26,7 @@ requires: skill:interaction-engine
 #        /product-design --no-push          (commit the documents, skip the push)
 #        /product-design <free-form context about the product>
 #        /product-design amend "<change>"   (one pinned change to a finished design's documents, no phases)
-#        /product-design <args> --attended | --unattended
+#        /product-design <args> [--attended | --unattended] [--page | --chat]
 
 GOAL
 Produce the high-level design of a product — what it is, who it is for, how
@@ -85,9 +85,10 @@ ARGUMENT PARSING
 2. **`--no-push`** — strip it and set NO_PUSH. It matters only when COMMIT
    is true: skip the pull at start, the pre-push re-sync and the push, and
    still commit.
-3. **`--attended` / `--unattended`** — strip whichever appear. Resolve the
-   run's interaction policy from them, a policy handed down by a parent run
-   and the project's `CLAUDE.md`, per
+3. **Policy and surface flags** — strip the policy and surface flags
+   `policy.md` lists. Resolve the run's interaction policy and question
+   surface from them, a policy and surface handed down by a parent run and
+   the project's `CLAUDE.md`, per
    `../interaction-engine/references/policy.md`, which holds their argument
    errors. Each gate carries its class tag
    (`../interaction-engine/references/gates.md`). This skill cannot park:

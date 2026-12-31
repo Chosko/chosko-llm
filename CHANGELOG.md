@@ -2,6 +2,12 @@
 
 User-facing changes per root `VERSION`, highest version first. Rules and schema: `docs/authoring-guide.md` § Versioning.
 
+## 1.107.0 — 2026-12-31
+
+- **Every interactive command and skill accepts `--page` / `--chat`** beside `--attended` / `--unattended`, strips them, and resolves the question surface with the policy, so a parent can pass both to any child without knowing which one uses them. Usage lines show the new flags; nothing new asks on the page yet.
+- **Parents hand the surface down with the policy:** `/runbook-run` 0.24.0 states it in every step preamble (*Questions are answered in chat* / *on the page*), and `/task-implement`'s delegated agents, `/objective-run`'s workers and checkers, `/follow-ups-resolve`'s delegated items, `/pipeline-revise`'s owner steps and `/project-setup`'s nested commands receive it the same way.
+- `/runbook-create` 0.12.0, `/runbook-clean` 0.5.0, `/runbook-prune` 0.3.0 and `/session-save` 0.6.0 list `--page` / `--chat` in their argument tables; the rest take patch bumps.
+
 ## 1.106.0 — 2026-12-31
 
 - **New opt-in `CLAUDE.md` line `Question surface: chat | page`** and the `--page` / `--chat` flags decide where a run's questions are answered: in chat, the default, or in rounds on a private project page. The surface is independent of `attended` / `unattended`. `page` falls back to chat, with one line, where the artifact tools are unavailable; nothing asks on the page yet. `interaction-engine` 0.5.0 carries the setting, the round rules that hold on the page only, and the rule that a gate is approved only with its draft seen. Chat questions are unchanged.

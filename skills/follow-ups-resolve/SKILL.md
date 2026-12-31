@@ -1,6 +1,6 @@
 ---
 name: follow-ups-resolve
-version: 0.3.0
+version: 0.3.1
 type: skill
 description: 'Act on a user reply to a numbered Follow-ups list: rewrite the list from the feedback until the user approves it, then execute it, delegating items to subagents. Trigger whenever the user answers such a list by number or as a whole — "do 1 and 3", "flip all eligible features to [DONE]", "ask me about 2 now", "fix it in place", "I will handle 4 myself, remove it" — whatever produced it: /follow-ups, a /runbook-run or /task-implement closing report, or any numbered list in that shape. Not for: a reply by the P<n> handle of a parked question, which answers that question; a new request unrelated to the list; producing a list, which is the job of /follow-ups.'
 requires: command:follow-ups, skill:interaction-engine
@@ -16,16 +16,17 @@ requires: command:follow-ups, skill:interaction-engine
 # of its own — each item commits the way the command it runs does.
 
 THE POLICY
-The interaction policy resolves from `--attended` / `--unattended` when the
-reply carries one, a policy handed down by a parent run, and the project's
-`CLAUDE.md`, per `../interaction-engine/references/policy.md`, which holds
-their argument errors; under `unattended`, read
+The reply's policy and surface flags — those `policy.md` lists — are
+stripped. The interaction policy and question surface resolve from them when
+the reply carries one, a policy and surface handed down by a parent run, and
+the project's `CLAUDE.md`, per `../interaction-engine/references/policy.md`,
+which holds their argument errors; under `unattended`, read
 `../interaction-engine/references/gates.md`. Read
 `../interaction-engine/references/messages.md` before printing the list —
 the list, every relayed gate and every question follow it. The list's
 approval is a `design` gate: it waits under either policy, and under
 `unattended`, with nobody to answer, nothing executes. Every delegated prompt
-hands the resolved policy down.
+hands the resolved policy and surface down.
 
 THE WORKING LIST
 One list per conversation. It starts as the Follow-ups list the user replied

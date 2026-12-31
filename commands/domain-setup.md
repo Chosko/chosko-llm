@@ -1,6 +1,6 @@
 ---
 name: domain-setup
-version: 0.3.3
+version: 0.3.4
 type: command
 description: Initialize the project's domain knowledge layer — creates .claude/domain/ with its features/ folder and INDEX.md, the .claude/FEATURES.md feature index, and a CLAUDE.md pointer to the domain index. Run it once before any other pipeline command; stage 0 of the pipeline: scaffolds the layer every later stage writes into.
 disable-model-invocation: true
@@ -19,7 +19,7 @@ requires: skill:interaction-engine, skill:architect
 # Usage: /domain-setup                     (leaves the scaffolding uncommitted)
 # Usage: /domain-setup --commit            (commit and push the scaffolding this run wrote)
 # Usage: /domain-setup --commit --no-push  (commit locally, skip the push)
-# Usage: /domain-setup <any of the above> --attended | --unattended
+# Usage: /domain-setup <any of the above> [--attended | --unattended] [--page | --chat]
 
 GOAL
 
@@ -71,9 +71,9 @@ WORKFLOW
 Before anything else, parse $ARGUMENTS:
 - `--commit` — if present, set COMMIT = true. When COMMIT is false (the
   default), the run leaves its scaffolding uncommitted.
-- `--attended` / `--unattended` — strip whichever appear. Resolve the run's
-  interaction policy from them, a policy handed down by a parent run and the
-  project's `CLAUDE.md`, per
+- Strip the policy and surface flags `policy.md` lists. Resolve the run's
+  interaction policy and question surface from them, a policy and surface
+  handed down by a parent run and the project's `CLAUDE.md`, per
   `../skills/interaction-engine/references/policy.md`, which holds their
   argument errors. Under `unattended`, read
   `../skills/interaction-engine/references/gates.md` — this command has no

@@ -1,6 +1,6 @@
 ---
 name: context-convert
-version: 0.2.2
+version: 0.2.3
 type: skill
 description: Convert an existing navigation context layer between the flat layout (one INDEX.md with every context file beside it) and the nested layout (a router INDEX plus per-unit leaves), moving content, never rewriting it. Use it when a layer has outgrown one layout or shrunk out of the other.
 requires: skill:interaction-engine
@@ -82,9 +82,10 @@ P.3 Parse $ARGUMENTS, stripping each argument below that appears (all
     - `--no-commit` is not a flag of this skill (uncommitted is already the
       default). If both `--commit` and `--no-commit` appear, stop with:
       `--commit and --no-commit cannot be combined. Pick one.`
-    - --attended / --unattended: strip whichever appears. Resolve the run's
-      interaction policy from them, a policy handed down by a parent run and
-      the project's `CLAUDE.md`, per
+    - The policy and surface flags `policy.md` lists: strip them. Resolve
+      the run's interaction policy and question surface from them, a policy
+      and surface handed down by a parent run and the project's
+      `CLAUDE.md`, per
       `../interaction-engine/references/policy.md`, which holds their
       argument errors; under `unattended`, read
       `../interaction-engine/references/gates.md`. Read

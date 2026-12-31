@@ -1,6 +1,6 @@
 ---
 name: runbook-run
-version: 0.23.1
+version: 0.24.0
 type: skill
 description: Execute a runbook under .claude/runbooks/ one step at a time, each in a fresh subagent by default, relaying its questions to the user — or, under the `unattended` policy, parking the step that asked and going on — recording what each did and committing after every step; `--parallel` runs independent steps at once, each in its own worktree. Use it to carry out a runbook, whole or a range of its steps.
 requires: command:follow-ups, skill:follow-ups-resolve, skill:interaction-engine, skill:task-engine
@@ -28,6 +28,7 @@ requires: command:follow-ups, skill:follow-ups-resolve, skill:interaction-engine
 #        /runbook-run <id|name|id-name> --unattended    (park a step at a question instead of waiting; pre-ask the parked steps in range first)
 #        /runbook-run <id|name|id-name> --attended      (relay and wait, overriding a header `Execution policy: unattended`)
 #        /runbook-run <id|name|id-name> --unattended --skip-parked  (no pre-ask; a parked step stays parked)
+#        /runbook-run <id|name|id-name> --page | --chat   (where this run's questions are answered, handed down to every step)
 #        /runbook-run <id|name|id-name> --no-commit     (write the bookkeeping, commit nothing)
 #        /runbook-run <id|name|id-name> --no-push       (commit as usual, skip the push)
 #        /runbook-run <id|name|id-name> --dashboard | --no-dashboard  (live progress page on/off for this run)
@@ -67,7 +68,7 @@ a parallelism above one — see `./references/parallel.md`.
 > | `./references/subagent-contract.md` | Always — THE SPAWNED PROMPT part 6, and a relay child's rules. |
 > | `./references/inline-contract.md` | **Only under `--inline`**, once, in step 1. It holds the inline rule set that replaces the subagent contract's OPERATING RULES under that flag; a default run never loads it. |
 > | `./references/parking.md` | **Once, on two triggers only**: when the policy resolves to `unattended` (step 1), or when step 3 selects a `[P]` step or finds one blocking selection. It holds the fifth result row, the end branch that is not a deadlock, unparking, the pre-ask, mid-run answers and the rejections. A default attended run that meets no `[P]` step never loads it. |
-> | `../interaction-engine/references/policy.md` | Always — in step 1, to resolve the run's policy. |
+> | `../interaction-engine/references/policy.md` | Always — in step 1, to resolve the run's policy and surface. |
 > | `../interaction-engine/references/messages.md` | Always — before the first relayed question, gate or closing report. |
 > | `../interaction-engine/references/gates.md` | **Only when the policy resolves to `unattended`**, in step 1. |
 > | `./references/body-migration.md` | **Only when the migration check fires** in step 1 — a legacy body to rename. A run with nothing to migrate never loads it. |
@@ -167,11 +168,12 @@ failure line the halt already calls for.
 | `--only N` | Run exactly step N, then stop. |
 | `--steps N` | Run at most N steps in this run, then stop. N is a positive integer. Composes with `--from`; refused beside `--to` or `--only`. |
 | `--model <model>` | Override the runbook header's `Model:` for **this whole run**. There is no per-step model. |
-| `--inline` | Execute every selected step in **this session** instead of in a fresh subagent, for the whole run. Composes with `--from`, `--to`, `--only`, `--steps N`, `--no-commit`, `--no-push`, `--attended`, `--unattended` and `--skip-parked`, and changes nothing about selection, committing or the policy. Refused beside `--relay-spawns` or `--model`; the header `Model:` is not applied. See THE INLINE MODE. |
+| `--inline` | Execute every selected step in **this session** instead of in a fresh subagent, for the whole run. Composes with `--from`, `--to`, `--only`, `--steps N`, `--no-commit`, `--no-push`, `--attended`, `--unattended`, `--page`, `--chat` and `--skip-parked`, and changes nothing about selection, committing, the policy or the surface. Refused beside `--relay-spawns` or `--model`; the header `Model:` is not applied. See THE INLINE MODE. |
 | `--parallel <N\|max>` \| `--no-parallel` | The run's parallelism, against the header's `Parallelism:`: values, precedence and errors are `./references/parallel.md`, read per step 1. |
 | `--relay-spawns` | Force the spawn relay for the whole run, for an environment already known to be flat. Without it the relay still works — the step's own subagent triggers it when it finds it cannot spawn. See THE SPAWN RELAY. |
 | `--unattended` | Run under the `unattended` policy for this whole run: a step that asks a question is parked and the run goes on (`./references/parking.md`). At launch, unless `--skip-parked`, the `[P]` steps in range are pre-asked. |
 | `--attended` | Run under the `attended` policy for this whole run: a question is relayed and the run waits. |
+| `--page` \| `--chat` | The run's question surface, resolved with the policy from these, a parent's surface and the project's `CLAUDE.md` per `../interaction-engine/references/policy.md` § *The question surface*, and handed down in every step preamble. With `--attended` and `--unattended`, the policy and surface flags `policy.md` lists, stripped before the rest is read. |
 | `--skip-parked` | No pre-ask at launch: a `[P]` step in range stays parked unless a reply in chat answers it. For a launch no human sees — a routine, a scheduler, an orchestrator that is itself a subagent. Requires the policy to resolve to `unattended`. |
 | `--commit` | Accepted and stripped, a silent no-op: committing is the default. Refused beside `--no-commit` with `--commit and --no-commit cannot be combined. Pick one.` |
 | `--no-commit` | Do the work and write the bookkeeping, but commit nothing. Implies `--no-push`. |
@@ -245,9 +247,10 @@ Nine argument errors — name the problem and stop, having run nothing:
   for.
 - `--inline` together with `--model`. The session's model cannot be changed
   from inside the run.
-- `--attended` together with `--unattended`, or a `CLAUDE.md`
-  `Interaction policy:` value outside the two words — `policy.md`
-  § *Argument errors*, with its messages.
+- `--attended` together with `--unattended`, `--page` together with
+  `--chat`, or a `CLAUDE.md` `Interaction policy:` or `Question surface:`
+  value outside its two words — `policy.md` § *Argument errors* and
+  § *The question surface*, with their messages.
 - `--skip-parked` on a run whose policy does not resolve to `unattended`.
   There is no pre-ask to skip under `attended`; it asks when it reaches the
   step.
@@ -559,14 +562,17 @@ agent reads.
    cannot spawn. This is the flag's only effect on the assembly; part 6 stays
    fixed text, never edited per run.
 
-   **The preamble states the run's policy, under both values, in that same
-   slot** — the policy a skill the step invokes resolves as handed down by its
-   parent, per `../interaction-engine/references/policy.md`:
+   **The preamble states the run's policy and surface, under both values of
+   each, in that same slot** — what a skill the step invokes resolves as
+   handed down by its parent, per
+   `../interaction-engine/references/policy.md`:
    - under `attended`: *This run is attended: a question about the work is
      relayed to the user and waited on, and a skill you invoke reads it as
      attended too.*
    - under `unattended`: *This run is unattended: a question about the work
      parks this step, and a skill you invoke reads it as unattended too.*
+   - under `chat`: *Questions are answered in chat.*
+   - under `page`: *Questions are answered on the page.*
 
    The sentence says **attended** or **unattended** — never
    *non-interactive*, which an attended step's agent is too. The unattended
