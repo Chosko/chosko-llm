@@ -52,7 +52,7 @@ Context: none
 
 Done: 2026-12-31, commit `bc5cd9c` (9 files, +157/-39).
 
-## [ ] 5. Implement task 345 — make every interactive feature accept, strip and hand down --page / --chat
+## [x] 5. Implement task 345 — make every interactive feature accept, strip and hand down --page / --chat
 
 Depends on: 4
 
@@ -61,6 +61,8 @@ Context: none
 ```prompt
 /task-implement 345 --review --rounds 2
 ```
+
+Done: 2026-12-31, commit `7b5b224` (33 files, +177/-138). Wrong premise: orchestrate-mode and /quick-implement's area agents receive no policy, so neither gained a `--page` / `--chat` hand-down and orchestrate-mode was left unedited.
 
 ## [ ] 6. Implement task 346 — add the project page protocol and its tabbed shell to interaction-engine
 
@@ -88,6 +90,7 @@ Depends on: 4, 5, 6, 7
 
 Context:
 - 2026-12-31 (from step 4): `.claude/context/setup-commands.md` still places the claude-md sections at /project-setup's GATHER 1n; task 344 moved them to 1o.
+- 2026-12-31 (from step 5): orchestrate-mode and /quick-implement's area agents receive no policy, so they hand down no question surface either; the docs must not say they do.
 
 ```prompt
 /task-implement 348
