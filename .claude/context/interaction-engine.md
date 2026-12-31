@@ -47,10 +47,15 @@ family, so it has its own file rather than a section of
     questions; plain language first, identifiers last in parentheses (the
     bad/good login-timeout example); one ask per stop.
   - `mode.md` — opened by a feature whose behaviour changes under
-    orchestrate mode, where that behaviour applies. Mode is on when this
-    conversation ran `/orchestrate-mode` and not `--off`, or a context
-    summary carries `orchestrator mode: on`; no file records it, a spawned
-    subagent is not in the mode, and it is independent of the policy. What
+    orchestrate mode, where that behaviour applies. In a top-level
+    conversation the mode is on when `CLAUDE.md` carries
+    `Orchestrate mode policy: on` and the conversation has not run `--off`,
+    or the conversation ran `/orchestrate-mode` and not `--off` since; a
+    context summary's `orchestrator mode: on` / `off` carries the state
+    across compaction and wins over the line; another value of the line
+    stops with one error line; the line never puts a subagent in the mode
+    (a cloud session started as its own top-level conversation is not a
+    subagent), and the mode is independent of the policy. What
     a citer does with the answer stays in the citer: `/task-implement`
     (delegates every run), `/quick-implement` (subagent spec phase, area
     split), `pipeline-suggest` (silent).

@@ -6,8 +6,10 @@ one per area of the code, each owning disjoint files, briefed from the
 navigation layer and a per-area handoff file, reporting back in a few lines.
 The orchestrating session stays small — it reads the navigation layer and
 the agents' reports, never source or transcripts — and checks the work in
-as one commit per area at the end. Nothing in it names a project, an
-engine or a script.
+as one commit per area at the end. A project can also switch it on for
+every top-level conversation with the opt-in `CLAUDE.md` line
+`Orchestrate mode policy: on`. Nothing in it names a project, an engine or a
+script.
 
 ## Purpose
 
@@ -59,9 +61,21 @@ The "is the mode on?" check lives once, in `interaction-engine`.
 - `/orchestrate-mode` turns it on; `/orchestrate-mode <notes>` turns it on
   and treats the notes as the first request; `/orchestrate-mode --off`
   turns it off. Each confirms in one line.
-- Conversation-scoped: it holds until `--off` or the conversation ends. A
-  context summary carries the line `orchestrator mode: on` so the mode
-  survives compaction.
+- The opt-in `CLAUDE.md` line `Orchestrate mode policy: on` also switches
+  it on for every top-level conversation of the project, confirmed in one
+  line at the conversation's first message the mode applies to. Absent or
+  `off`, the mode starts off. `/project-setup` offers the line, off by
+  default.
+- Conversation-scoped: it holds until `--off` or the conversation ends.
+  `--off` holds for the rest of the conversation, line or not. A context
+  summary carries the line `orchestrator mode: on`, or `orchestrator mode:
+  off` after a `--off`, so the state survives compaction and a `--off` is
+  not undone by reading the `CLAUDE.md` line again.
+- The line reaches top-level conversations only, never a subagent: an area
+  agent, a conversation subagent, a runbook step agent or a delegated
+  `/task-implement` agent reads the same `CLAUDE.md` and is still not in the
+  mode. A session another session starts as its own top-level conversation
+  is not a subagent.
 - While on, every request for a code, asset or scene change is a batch,
   whatever its size. A question is answered inline from the context files
   and earlier reports and spawns nothing. A request with no actionable note
@@ -102,7 +116,8 @@ rebuilt from the owned code by the next agent for that area.
 
 Fixed order:
 
-1. read `CLAUDE.md`;
+1. read `CLAUDE.md`, with orchestrate mode off for this agent whatever
+   `CLAUDE.md` says;
 2. the handoff path to read first and rewrite last;
 3. the owner's note, verbatim;
 4. constraints from earlier owner decisions;
@@ -187,9 +202,11 @@ The mode changes only how work runs:
 - **Each command keeps its commit rule.** `/quick-implement` under the mode
   still makes one commit; its areas do not commit separately.
   `/objective-run` does not split rounds into areas.
-- **The check** a command makes to know the mode is on is stated once, in
-  `interaction-engine` (a new reference beside `policy.md`, `gates.md` and
-  `messages.md`), and every affected command cites it.
+- **The check** a command makes to know the mode is on — the
+  `/orchestrate-mode` switch, the `Orchestrate mode policy:` line and the
+  summary line — is stated once, in `interaction-engine` (a reference beside
+  `policy.md`, `gates.md` and `messages.md`), which declares the line, and
+  every affected command cites it.
 
 ### Session commands
 
@@ -204,8 +221,10 @@ handoff path.
 - **Area handoffs** — `.claude/sessions/<stem>/agent-<area>.md` or
   `.claude/sessions/pending/agent-<area>.md`; current state of one area,
   rewritten by its agent; committed with the session by `/session-save`.
-- **The mode flag** — in the conversation only, re-stated in a context
-  summary as `orchestrator mode: on`. No file.
+- **The mode flag** — in the conversation, re-stated in a context summary
+  as `orchestrator mode: on` or `orchestrator mode: off`; its starting value
+  for a top-level conversation comes from the project's `CLAUDE.md` line
+  `Orchestrate mode policy: on`. No other file.
 - **In memory only:** the area split, the batch's reports, the convergence
   count.
 
@@ -213,8 +232,10 @@ handoff path.
 
 ```
 /orchestrate-mode [<notes>] [--model <m>]   on; notes are the first batch
-/orchestrate-mode --off                      off
+/orchestrate-mode --off                      off for the rest of the conversation
+Orchestrate mode policy: on|off              (CLAUDE.md) on by default in every top-level conversation; absent = off
 orchestrator mode: on                        (context summary) the mode survives compaction
+orchestrator mode: off                       (context summary) a --off survives compaction
 ```
 
 Agent contract: read the handoff first, stay in the area, follow the

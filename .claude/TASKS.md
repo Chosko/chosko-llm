@@ -191,7 +191,7 @@ Preconditions: none
 
 ## 342. Let a project turn orchestrate mode on by default with a CLAUDE.md line
 
-Status: [MISSING]
+Status: [DONE]
 Target: claude
 Files: skills/interaction-engine/references/mode.md, skills/interaction-engine/SKILL.md, skills/orchestrate-mode/SKILL.md, skills/orchestrate-mode/brief.md, commands/project-setup.md, .claude/domain/features/orchestrate-mode.md, VERSION, CHANGELOG.md
 Preconditions: none

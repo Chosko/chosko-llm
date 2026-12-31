@@ -1,8 +1,8 @@
 ---
 name: orchestrate-mode
-version: 0.1.1
+version: 0.2.0
 type: skill
-description: Switch this conversation into orchestrate mode — the session never edits code itself and turns every change request into a batch of per-area subagents with disjoint file ownership, briefed from the navigation layer and a per-area handoff file, checked in as one commit per area at the end. Use it for a long working session of many change requests on one codebase.
+description: Switch this conversation into orchestrate mode — the session never edits code and turns every change request into per-area subagents with disjoint file ownership, briefed from the navigation layer and per-area handoffs, checked in as one commit per area. Use it for a long session of many change requests; it is on by default where CLAUDE.md carries `Orchestrate mode policy: on`.
 requires: skill:interaction-engine
 ---
 
@@ -12,7 +12,8 @@ requires: skill:interaction-engine
 # into areas that own disjoint files, launches one subagent per area, relays
 # their reports, and checks the work in as one commit per area at the end.
 # Usage: /orchestrate-mode [<notes>] [--model <m>]   (on; notes are the first request)
-#        /orchestrate-mode --off                      (off)
+#        /orchestrate-mode --off                      (off for the rest of this conversation)
+#        CLAUDE.md line `Orchestrate mode policy: on`  (on by default in every top-level conversation)
 # Examples: /orchestrate-mode
 #           /orchestrate-mode "tighten the header spacing and rename the export button"
 #           /orchestrate-mode --model sonnet
@@ -45,14 +46,21 @@ SWITCHING THE MODE
   treats `<notes>` as the first request (REQUESTS below).
 - `--model <m>` sets the model for the batch the notes launch, overriding the
   default of LAUNCH.
+- In a project whose `CLAUDE.md` carries `Orchestrate mode policy: on`, the
+  mode is on from the start of every top-level conversation, and confirms in
+  one line at the conversation's first message it applies to:
+  `Orchestrate mode on (project default) — change requests now run as per-area agents.`
 - `/orchestrate-mode --off` turns it off and confirms in one line:
   `Orchestrate mode off — this session edits code itself again.` Areas
-  launched before it finish and report as usual.
+  launched before it finish and report as usual. It holds for the rest of
+  the conversation, line or not.
 
-The mode is conversation-scoped: it holds until `--off` or the conversation
-ends. Any context summary of this conversation keeps the line
-`orchestrator mode: on` while the mode is on, so the mode survives
-compaction. Whether the mode is on is the check in
+The mode is conversation-scoped: whether the line or `/orchestrate-mode`
+turned it on, it holds until `--off` or the conversation ends. Any context
+summary of this conversation keeps the line `orchestrator mode: on` while
+the mode is on and `orchestrator mode: off` once `--off` turned it off, so
+the state survives compaction. Whether the mode is on — the line, the
+summary and which conversations the line reaches — is the check in
 `../interaction-engine/references/mode.md`.
 
 ---

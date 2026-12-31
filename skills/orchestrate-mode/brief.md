@@ -4,6 +4,8 @@ Every area agent is launched with a brief in this fixed order. Fill each part;
 none is skipped.
 
 1. **Read `CLAUDE.md`** first, and follow its navigation instructions.
+   Orchestrate mode is off for this agent, whatever `CLAUDE.md` says: it
+   does the area's work itself.
 2. **The handoff.** Its path, per `./handoff.md`. Read it before anything
    else; rewrite it as the last act of the task. When it is missing or stale,
    rebuild it from the code regions this area owns, then continue.

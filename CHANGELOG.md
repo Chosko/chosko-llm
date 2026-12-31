@@ -2,6 +2,11 @@
 
 User-facing changes per root `VERSION`, highest version first. Rules and schema: `docs/authoring-guide.md` § Versioning.
 
+## 1.104.0 — 2026-12-31
+
+- **New opt-in `CLAUDE.md` line `Orchestrate mode policy: on`.** Every top-level conversation in the project starts in orchestrate mode, confirmed in one line; `/orchestrate-mode --off` still turns it off for the rest of that conversation, compaction included. Subagents never take the mode from the line. No line, or `off`, keeps the mode off until `/orchestrate-mode`. The check is `interaction-engine` 0.3.0's; `orchestrate-mode` 0.2.0 names the line.
+- **`/project-setup` 0.14.0 offers the line**, off by default.
+
 ## 1.103.0 — 2026-12-31
 
 - **`/runbook-create` 0.11.0 writes review flags on `/task-implement` steps by default.** No flag on a documentation-only task, `--review` on every other, `--review --rounds 2` on one it judges complex or error-prone — in new runbooks and appends alike, never asked and not shown at the gate. A flag you name for a step still wins. A reviewed task stays one step, so it lands as one commit; the spawn relay serves its reviewer. Without the `task-review` skill no flag is written, and the report says so.

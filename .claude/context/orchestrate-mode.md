@@ -4,11 +4,12 @@
 
 Covers `/orchestrate-mode`, a conversation-scoped mode in which the session
 never edits code and turns every change request into a batch of per-area
-subagents.
+subagents; the `CLAUDE.md` line `Orchestrate mode policy: on` turns it on
+by default in every top-level conversation.
 
 - `skills/orchestrate-mode/` — `SKILL.md` plus three supporting files read on
   demand: `brief.md` (the eight-part area brief in fixed order — read
-  `CLAUDE.md`; the handoff path, read first, rewritten last; the owner's note
+  `CLAUDE.md`, the mode off for the agent whatever it says; the handoff path, read first, rewritten last; the owner's note
   verbatim; constraints; off limits; shared-file discipline — exact-string
   edits, no whole-file write or stream edit, re-read and retry once then
   report the unmatched string; the project's quick check, no staging; the
@@ -21,9 +22,11 @@ subagents.
   `failures.md` (the six-row failures table). Declares
   `requires: skill:interaction-engine`.
 - `SKILL.md`: on / `<notes>` (first request) / `--off`, each one line; the
-  mode holds until `--off` or the conversation ends and a context summary
-  keeps `orchestrator mode: on`; whether it is on is `interaction-engine`'s
-  `mode.md`. Triage: a change of any size is a batch, a question is answered
+  project line confirms `Orchestrate mode on (project default) — …` at the
+  first message it applies to; the mode holds until `--off` (which holds for
+  the rest of the conversation, line or not) or the conversation ends, and a
+  context summary keeps `orchestrator mode: on` / `off`; whether it is on is
+  `interaction-engine`'s `mode.md`. Triage: a change of any size is a batch, a question is answered
   inline, no actionable note gets `Nothing to act on.` Limits: reads only
   `CLAUDE.md`, `.claude/context/INDEX.md` and the touched areas' context
   files; never edits code, drives a single-instance tool or reads a
@@ -50,7 +53,9 @@ subagents.
 ## Public API
 
 - `/orchestrate-mode [<notes>] [--model <m>]`, `/orchestrate-mode --off`;
-  the context-summary line `orchestrator mode: on`.
+  the `CLAUDE.md` line `Orchestrate mode policy: on|off` (declared by
+  `interaction-engine`); the context-summary line
+  `orchestrator mode: on|off`.
 - Otherwise [feature-contract.md](./feature-contract.md) § Public API.
 
 ## Internal patterns
