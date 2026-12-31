@@ -301,10 +301,10 @@ Tasks: 332, 333, 334, 335, 336, 339, 340
 
 ## question-rounds — Opt-in question surface: rounds on one private project page instead of chat
 
-Status: [NEW]
+Status: [PLANNED]
 Doc: .claude/domain/features/question-rounds.md
 Source: prompt
-Tasks: none
+Tasks: 344, 345, 346, 347, 348
 
 ---
 

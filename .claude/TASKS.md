@@ -1,6 +1,6 @@
 # Tasks
 
-Last task number: 343
+Last task number: 348
 
 ---
 
@@ -204,5 +204,55 @@ Status: [MISSING]
 Target: claude
 Files: skills/orchestrate-mode/SKILL.md, skills/orchestrate-mode/handoff.md, skills/orchestrate-mode/brief.md, skills/orchestrate-mode/tracked-pending.md, skills/interaction-engine/references/mode.md, skills/interaction-engine/SKILL.md, commands/session-save.md, commands/session-resume.md, commands/session-list.md, commands/session-describe.md, .claude/domain/features/orchestrate-mode.md, .claude/domain/features/session-continuity.md, .claude/domain/features/session-readers.md, VERSION, CHANGELOG.md
 Preconditions: 342
+
+---
+
+## 344. Add the question surface and the page round rules to `interaction-engine`
+
+Status: [MISSING]
+Target: claude
+Files: skills/interaction-engine/references/policy.md, skills/interaction-engine/references/messages.md, skills/interaction-engine/references/gates.md, skills/interaction-engine/SKILL.md, commands/project-setup.md, .claude/domain/features/question-rounds.md, VERSION, CHANGELOG.md
+Preconditions: 341, 342
+Feature: question-rounds
+
+---
+
+## 345. Make every interactive feature accept, strip and hand down `--page` / `--chat`
+
+Status: [MISSING]
+Target: claude
+Files: commands/domain-setup.md, commands/pipeline-check.md, commands/project-setup.md, commands/refactor-codebase.md, commands/refactor-tests.md, commands/runbook-clean.md, commands/runbook-create.md, commands/runbook-prune.md, commands/session-save.md, commands/task-add.md, commands/task-setup.md, skills/architect/SKILL.md, skills/context-build/SKILL.md, skills/context-convert/SKILL.md, skills/context-update/SKILL.md, skills/doc-consolidate/SKILL.md, skills/follow-ups-resolve/SKILL.md, skills/objective-run/SKILL.md, skills/orchestrate-mode/SKILL.md, skills/pipeline-revise/SKILL.md, skills/product-design/SKILL.md, skills/product-roadmap/SKILL.md, skills/production-plan/SKILL.md, skills/quick-implement/SKILL.md, skills/runbook-run/SKILL.md, skills/task-clean/SKILL.md, skills/task-implement/SKILL.md, skills/task-implement/delegated-runs.md, skills/task-iterate/SKILL.md, VERSION, CHANGELOG.md
+Preconditions: 344
+Feature: question-rounds
+
+---
+
+## 346. Add the project page protocol and its tabbed shell to `interaction-engine`
+
+Status: [MISSING]
+Target: claude
+Files: skills/interaction-engine/references/page.md, skills/interaction-engine/assets/page.html, skills/interaction-engine/SKILL.md, .claude/domain/features/question-rounds.md, VERSION, CHANGELOG.md
+Preconditions: 344
+Feature: question-rounds
+
+---
+
+## 347. Add the questions view and the interview protocol to the project page
+
+Status: [MISSING]
+Target: claude
+Files: skills/interaction-engine/references/interview.md, skills/interaction-engine/assets/page.html, skills/interaction-engine/references/page.md, skills/interaction-engine/SKILL.md, .claude/domain/features/question-rounds.md, VERSION, CHANGELOG.md
+Preconditions: 346
+Feature: question-rounds
+
+---
+
+## 348. Update documentation for feature `question-rounds`
+
+Status: [MISSING]
+Target: claude
+Files: README.md, docs/reference.md, .claude/context/interaction-engine.md, .claude/context/setup-commands.md, .claude/context/features.md, .claude/context/runbook-run-loop.md, .claude/context/task-implement-delegation.md, .claude/context/INDEX.md
+Preconditions: 344, 345, 346, 347
+Feature: question-rounds
 
 ---
