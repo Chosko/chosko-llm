@@ -1,6 +1,6 @@
 ---
 name: session-save
-version: 0.4.1
+version: 0.5.0
 type: command
 description: Capture what this conversation knows — what was tried, what failed, what was left alone on purpose, which files are half-finished and the exact next step — into a timestamped handoff file under .claude/sessions/. Use it before a conversation ends with work in flight.
 requires: skill:interaction-engine
@@ -32,7 +32,7 @@ GOAL
   records *where things are*; neither records the middle.
 - Write the handoff and commit it. Do not start, finish or continue the work
   being handed off — writing the file is where this command ends — and clean
-  up nothing beyond the one deletion under SUPERSESSION DELETE.
+  up nothing beyond SUPERSESSION DELETE and THE SWEEP.
 - A handoff crosses the gap between sessions, usually between machines, and an
   untracked file crosses nothing.
 
@@ -83,10 +83,11 @@ $ARGUMENTS
 - `YYYY-MM-DD-HHMM` is the local date and time now. Read the clock **once**:
   use the date and time the session context already carries if it has them,
   otherwise run `date` a single time.
-- Run only these shell commands: that clock read, the `mkdir`, `mv` and
-  `rmdir` commands of HANDOFF MOVE, and the git commands of the
-  commit-and-push protocol (ARGUMENT PARSING's pull at start, COMMIT AND
-  PUSH). Run no `ls`, no `grep`, and no other `git`.
+- Run only these shell commands: that clock read, the `rm -rf` of
+  SUPERSESSION DELETE, the `mkdir` and `cp` of HANDOFF SNAPSHOT, the one
+  command of THE SWEEP, and the git commands of the commit-and-push protocol
+  (ARGUMENT PARSING's pull at start, COMMIT AND PUSH). Run no `ls`, no
+  `grep`, and no other `git`.
 - Make `<slug>` a **two-or-three-word kebab-case summary of the work** — not a
   random id and not a generic word like `session` or `handoff`. The user finds
   an old session by its slug (`/session-list` shows it,
@@ -96,8 +97,8 @@ $ARGUMENTS
   filename. Every save is a new file: a second `/session-save` in the same
   conversation writes a second file with a later timestamp. A handoff is a
   snapshot.
-- Remove no file except the one named under SUPERSESSION DELETE, and remove
-  it whole — never edit it.
+- Remove nothing except what SUPERSESSION DELETE and THE SWEEP name, and
+  remove it whole — never edit it.
 - Write nothing outside `.claude/sessions/`. Do not touch `.gitignore`; do not
   write to `TASKS.md`, `FEATURES.md`, `PLAN.md`, a feature document, or
   anything under `.claude/context/`; do not create a placeholder anywhere.
@@ -269,33 +270,47 @@ two snapshots of the same work must never coexist in the directory.
   likely candidate, no deleting by date, no deleting the second-newest file on
   a hunch. Never auto-delete an unresumed session file.
 - Delete only after the new file is written. Never before, and never instead.
+- The superseded file's area handoffs go with it: when `.claude/sessions/`
+  holds a folder named after its stem (its filename without `.md`), remove
+  it with `rm -rf -- .claude/sessions/<superseded-stem>`. Folders of earlier
+  saves this conversation wrote itself are left alone.
 - Report the deletion on its own line, beside the path written.
 
 ---
 
-## HANDOFF MOVE
+## HANDOFF SNAPSHOT
 
 Area handoffs — one `agent-<area>.md` per area of an orchestrate-mode
-conversation — live in `.claude/sessions/pending/` until the conversation's
-first save, and afterwards in the folder named after the newest session file's
-stem (its filename without `.md`). After the new file is written and any
-SUPERSESSION DELETE is done, bring them under the new stem:
+conversation — live in the conversation's git-ignored pending folder,
+`.claude/sessions/pending/<id>/`, for the whole conversation. A save makes
+them permanent by committing a copy. After the new file is written and any
+SUPERSESSION DELETE is done:
 
-1. **Find them** with the Glob tool, never a shell listing:
-   `.claude/sessions/pending/agent-*.md`, and — when this conversation
-   already wrote a session file, or resumed from one — the same pattern in
-   that file's stem folder, `.claude/sessions/<previous-stem>/agent-*.md`.
-   None found: nothing changes, and this section ends.
-2. **Move each one** into `.claude/sessions/<new-stem>/`, keeping its
-   filename: create the folder once with
+1. **Take the folder from the conversation** — the folder clause of its
+   context-summary line or of its mode-on confirmation, per
+   `../skills/interaction-engine/references/mode.md` § The check. Never guess
+   one by listing `.claude/sessions/pending/`. No folder known: snapshot
+   nothing, and this section ends.
+2. **Find the handoffs** with the Glob tool, never a shell listing:
+   `.claude/sessions/pending/<id>/agent-*.md`. None found: nothing changes,
+   and this section ends.
+3. **Copy them** into `.claude/sessions/<new-stem>/`, keeping each filename:
    `mkdir -p -- .claude/sessions/<new-stem>`, then
-   `mv -- <old-path> <new-path>`, one per file. Never read or edit its
-   content.
-3. **Remove each source folder left empty** — `pending/`, or the previous
-   stem's folder — with `rmdir -- <folder>`, which refuses a folder that is
-   not empty.
+   `cp -- .claude/sessions/pending/<id>/agent-*.md .claude/sessions/<new-stem>/`
+   — plain `cp`, no `-p`. Never read or edit a handoff's content. The pending
+   copies stay where they are, and the conversation's agents go on writing
+   them.
 
-Run the moves under `--no-commit` too; only the staging is skipped there.
+Run the copy under `--no-commit` too; only the staging is skipped there.
+
+---
+
+## THE SWEEP
+
+Run the sweep of `../skills/interaction-engine/references/mode.md`
+§ The pending-folder sweep once, after HANDOFF SNAPSHOT, the pending folder
+HANDOFF SNAPSHOT step 1 took being its own (empty when none is known). It
+stages nothing. Run it under `--no-commit` too.
 
 ---
 
@@ -304,7 +319,7 @@ Run the moves under `--no-commit` too; only the staging is skipped there.
 If COMMIT is false, do nothing here and run no git command.
 
 Otherwise (the default), after the file is written, any SUPERSESSION DELETE is
-done and HANDOFF MOVE has run, follow the commit-and-push protocol — four
+done and HANDOFF SNAPSHOT and THE SWEEP have run, follow the commit-and-push protocol — four
 steps, in this order:
 
 1. **Pull at start.** Already run before anything was written, per ARGUMENT
@@ -316,13 +331,14 @@ steps, in this order:
      stages the deletion when git was tracking the file and does nothing when
      it was not (a handoff written by an earlier `--no-commit` save, say), so
      an untracked superseded path never aborts staging of the new file.
-   - When HANDOFF MOVE moved handoffs, each new path
-     (`git add -- <new-path> …`) and each old path's removal
-     (`git rm --cached --quiet --ignore-unmatch -- <old-path> …`).
+   - When SUPERSESSION DELETE removed the superseded file's folder, its
+     deletions: `git rm -r --cached --quiet --ignore-unmatch -- .claude/sessions/<superseded-stem>`.
+   - When HANDOFF SNAPSHOT copied handoffs, each new path
+     (`git add -- <new-path> …`).
    - Stage nothing else — never `git add -A`, `git add .` or `git add -u`.
 
    Make one commit: `git commit -m "Save session <slug>"`. The new snapshot,
-   the removal of the one it replaces and the moved handoffs are one unit of
+   the removal of the one it replaces and the copied handoffs are one unit of
    work.
 3. **Pre-push re-sync.** Unless NO_PUSH is true, `git pull` again. On a
    conflict: abort the merge, keep the local commit, do not push, and report
@@ -346,12 +362,15 @@ On success, report exactly this much:
 ```
 Wrote .claude/sessions/2026-08-24-1430-ecc-import-architecture.md (full form)
 Deleted .claude/sessions/2026-08-23-0915-ecc-import-architecture.md (superseded)
-Moved 3 area handoffs into .claude/sessions/2026-08-24-1430-ecc-import-architecture/
+Saved 3 area handoffs into .claude/sessions/2026-08-24-1430-ecc-import-architecture/
+Swept 2 stale pending handoff folder(s).
 Committed a1b2c3d — Save session ecc-import-architecture
 ```
 
 - Include the deletion line only when SUPERSESSION DELETE actually removed a
-  file, and the move line only when HANDOFF MOVE moved at least one handoff.
+  file, the saved line only when HANDOFF SNAPSHOT copied at least one
+  handoff, and the swept line only when THE SWEEP removed at least one
+  folder.
 - The last line carries the commit hash (`git rev-parse --short HEAD`), with
   `(not pushed)` appended under `--no-push`.
 - Under `--no-commit`, the last line is instead

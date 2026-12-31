@@ -4,14 +4,18 @@ One file per area carries the area's state from one agent to the next.
 
 ## Path
 
-- Before this conversation's first `/session-save`:
-  `.claude/sessions/pending/agent-<area>.md`.
-- After it: `.claude/sessions/<stem>/agent-<area>.md`, where `<stem>` is the
-  session file's name without `.md`. `/session-save` moves the pending files
-  there.
+`.claude/sessions/pending/<id>/agent-<area>.md`, for the whole conversation,
+before and after any `/session-save`.
 
-`<area>` is a short kebab-case name for the area, kept the same for the whole
-conversation.
+- `<id>` is the conversation id the orchestrator picked when the mode turned
+  on (SKILL.md § SWITCHING THE MODE); the folder is git-ignored and belongs to
+  this conversation alone.
+- `<area>` is a short kebab-case name for the area, kept the same for the
+  whole conversation.
+- `/session-save` commits a snapshot copy of the folder's handoffs into
+  `.claude/sessions/<stem>/`, `<stem>` being the new session file's name
+  without `.md`; the pending files stay where they are and agents go on
+  writing them.
 
 ## Contents
 
@@ -29,7 +33,9 @@ Written for a reader with no context:
 - **Current state only.** No history, no log of past tasks.
 - **About 120 lines at most.**
 - **Read first, rewrite at the end.** The agent reads it before anything else
-  and rewrites it as the last act of every task.
+  and rewrites it with a file write as the last act of every task. The write
+  refreshes the file's modification time, which keeps the pending folder
+  from being swept as stale.
 - **Retiring agents.** An agent whose context has grown large — typically
   after two or three tasks — writes its handoff before it is dropped; the
   area's next task goes to a fresh agent.

@@ -6,9 +6,11 @@ none is skipped.
 1. **Read `CLAUDE.md`** first, and follow its navigation instructions.
    Orchestrate mode is off for this agent, whatever `CLAUDE.md` says: it
    does the area's work itself.
-2. **The handoff.** Its path, per `./handoff.md`. Read it before anything
-   else; rewrite it as the last act of the task. When it is missing or stale,
-   rebuild it from the code regions this area owns, then continue.
+2. **The handoff.** Its path in this conversation's pending folder, per
+   `./handoff.md` § Path, with the id filled in. Read it before anything
+   else; write it, whole, as the last act of the task — the write keeps the
+   folder alive. When it is missing or stale, rebuild it from the code
+   regions this area owns, then continue.
 3. **The owner's note**, verbatim.
 4. **Constraints** from earlier owner decisions in this conversation that
    bear on this area.

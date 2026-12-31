@@ -55,10 +55,13 @@ markdown commands, no supporting files, no script, the same register as
   [session-continuity](./session-continuity.md).
 - **Handoff subfolders** — `.claude/sessions/<session-file-stem>/agent-<area>.md`,
   one per orchestrate-mode area, beside the handoff whose stem names the
-  folder; and `.claude/sessions/pending/` holding area handoffs written
-  before the first `/session-save`
-  ([orchestrate-mode](./orchestrate-mode.md)). Readers list areas from the
+  folder: the snapshot `/session-save` committed. Readers list areas from the
   folder's filenames; they never read an area handoff's body.
+- **`pending/`** — `.claude/sessions/pending/<id>/agent-<area>.md`, one
+  git-ignored folder per orchestrated conversation holding its live
+  handoffs, beside the `.gitignore` that ignores them
+  ([orchestrate-mode](./orchestrate-mode.md)). Readers skip `pending/` and
+  everything under it, and never sweep it.
 
 Only top-level files carrying a `Work:` line are sessions — the existing
 candidacy rule; subfolders and companion files are not, and are skipped

@@ -1,6 +1,6 @@
 ---
 name: session-list
-version: 0.1.0
+version: 0.1.1
 type: command
 description: Print the handoffs under .claude/sessions/ one line each, newest first — date, slug, what the session was anchored to and its next step — without opening any of them. Use it to find the handoff to describe or resume.
 requires: command:session-save
@@ -37,8 +37,9 @@ and `Resume from:` in the pointer form) and the section headings are
 
 A **session** is a top-level file in `.claude/sessions/` carrying a `Work:`
 line — `/session-resume`'s candidacy rule. Anything else is skipped silently:
-a file with no `Work:` line, `pending/`, and every subfolder and its
-contents. A subfolder whose name is the stem of a session file holds that
+a file with no `Work:` line, `pending/` with everything under it (the
+per-conversation pending folders and its `.gitignore`), and every subfolder
+and its contents. A subfolder whose name is the stem of a session file holds that
 session's orchestrate-mode area handoffs, `agent-<area>.md`; it is counted,
 never read.
 

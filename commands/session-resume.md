@@ -1,6 +1,6 @@
 ---
 name: session-resume
-version: 0.3.1
+version: 0.3.2
 type: command
 description: Brief this session from a handoff file under .claude/sessions/ — the newest, the newest from a given date or with a given slug, or a path you name — reporting what was being built, what must not be retried and the next step, then stop. Use it when picking up work /session-save recorded.
 ---
@@ -76,7 +76,8 @@ FINDING THE FILE
 2. **Only a top-level file carrying a `Work:` line is a candidate.** The
    directory may hold companion documents that are not handoffs (a
    hand-written notes file, a scratch plan) and subfolders (such as the area
-   handoffs of an orchestrated session, and `pending/`). The `Work:` line is
+   handoffs of an orchestrated session, and `pending/` with everything under
+   it — the per-conversation pending folders and its `.gitignore`). The `Work:` line is
    mandatory in both forms `/session-save` writes, so it is the discriminator.
 3. **Skip a non-candidate silently** — a file with no `Work:` line, a
    subfolder, anything inside a subfolder. Not an error, not a warning, not a
@@ -197,12 +198,14 @@ list it with the file-listing tool and name each `agent-<area>.md` in it by
 area, with its path:
 
 ```
-Area handoffs (give each area's next agent its file):
+Area handoffs (orchestrate mode copies these into its pending folder):
   ui       .claude/sessions/2026-08-24-1430-ecc-import-architecture/agent-ui.md
   storage  .claude/sessions/2026-08-24-1430-ecc-import-architecture/agent-storage.md
 ```
 
 - Build the list from filenames alone; never read a handoff's body.
+- The paths are the ones an orchestrator copies into its pending folder,
+  when the mode is on or turns on; this command copies nothing.
 - Listing the areas does not turn orchestrate mode on.
 - No folder, or no `agent-*.md` in it: say nothing about areas.
 

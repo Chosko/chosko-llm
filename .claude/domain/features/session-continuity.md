@@ -76,16 +76,27 @@ same-day collisions without a hash. Markdown, not `.tmp`: the file is a
 document, and the extension should say so.
 
 Beside the session files, the store can hold the area handoffs of an
-orchestrate-mode conversation, one `agent-<area>.md` per area: under
-`.claude/sessions/pending/` before the conversation's first save, and in a
-`<stem>/` folder named after the newest session file's stem afterwards.
-`/session-save` moves them — from `pending/`, or from the previous save's or
-the resumed file's folder — into the new file's folder and stages them in the
-save's commit; `/session-resume` lists the areas found in the resolved file's
-folder, each with its handoff path, after the briefing. Neither reads a
-handoff's body.
+orchestrate-mode conversation, one `agent-<area>.md` per area. Live
+handoffs sit in the conversation's own pending folder,
+`.claude/sessions/pending/<id>/`, for the whole conversation;
+`/session-save` takes that folder from the conversation's context-summary
+line or mode-on confirmation — never by listing `pending/` — and copies its
+handoffs into a `<stem>/` folder named after the new session file's stem,
+staging the copies in the save's commit. The save is a snapshot: the pending
+copies stay in place, earlier saves' folders are kept, and only a superseded
+session file's folder is removed, with that file. `/session-resume` lists
+the areas found in the resolved file's folder, each with its handoff path,
+after the briefing, and a resumed orchestrator copies them into its own
+pending folder. Neither command reads a handoff's body.
 
-**The store is not gitignored, and neither command touches `.gitignore`.**
+`/session-save` also sweeps `pending/`: one shell command removes every
+other conversation's pending folder holding nothing modified in the last 14
+days, the same window as `/session-resume`'s staleness flag, and the save
+reports the count only when it is above zero.
+
+**The store stays tracked; only `pending/` is ignored**, by its own
+`.gitignore` holding `*`, which orchestrate mode writes. Neither session
+command touches a `.gitignore`, and nothing edits the project's own.
 Session files are working state and can be noise in a diff, which argues for
 ignoring the directory in `/task-setup` or `/project-setup`. Against it: a
 handoff exists to cross the gap between sessions — usually a gap between
@@ -277,10 +288,11 @@ mechanism has three parts, split across both commands:
    a file writes its new snapshot and then deletes the file it resumed from, as
    superseded — so two snapshots of the same work never coexist. The path comes
    from the conversation, never from guessing at the directory; when it cannot
-   be told, nothing is deleted. When the superseded file was tracked, its
-   deletion rides in the save's commit beside the new snapshot.
+   be told, nothing is deleted. The superseded file's `<stem>/` folder of
+   area handoffs goes with it. When they were tracked, their deletion rides
+   in the save's commit beside the new snapshot.
 3. **An unresumed file is never auto-deleted.** Nothing searches the directory
-   for stale candidates. The >14-day flag `/session-resume` raises before a
+   for stale session files; the sweep reaches only `pending/`. The >14-day flag `/session-resume` raises before a
    briefing is the only signal such a file will ever get.
 
 There is no `--prune` flag. The directory can still grow if handoffs are
@@ -289,8 +301,10 @@ the user did not demonstrably finish with.
 
 ## Data and state
 
-The session file is the primary artifact, beside the area handoffs `/session-save`
-moves into its `<stem>/` folder ([The store](#the-store)). It is written once
+The session file is the primary artifact, beside the snapshot copies of the
+area handoffs `/session-save` commits into its `<stem>/` folder; the live
+handoffs stay in the git-ignored `pending/<id>/` folder, which the save
+sweeps when stale ([The store](#the-store)). It is written once
 per invocation and never updated in place — a second save writes a second file, because a handoff
 is a snapshot and rewriting history in it defeats the purpose.
 

@@ -53,7 +53,8 @@ Deliberately out:
 Built on the repo's existing shape per `technical-direction.md`: a markdown
 skill whose runtime is Claude Code and its subagent spawning.
 `skills/orchestrate-mode/` holds `SKILL.md` and supporting files read on
-demand — the brief template, the handoff schema, and the failures table.
+demand — the brief template, the handoff schema, the failures table, and
+the notice for files tracked under `pending/`.
 The "is the mode on?" check lives once, in `interaction-engine`.
 
 ### The mode
@@ -68,9 +69,11 @@ The "is the mode on?" check lives once, in `interaction-engine`.
   default.
 - Conversation-scoped: it holds until `--off` or the conversation ends.
   `--off` holds for the rest of the conversation, line or not. A context
-  summary carries the line `orchestrator mode: on`, or `orchestrator mode:
-  off` after a `--off`, so the state survives compaction and a `--off` is
-  not undone by reading the `CLAUDE.md` line again.
+  summary carries the line `orchestrator mode: on — handoffs in
+  .claude/sessions/pending/<id>/`, or `orchestrator mode: off` after a
+  `--off`, so the state and the conversation's pending folder survive
+  compaction and a `--off` is not undone by reading the `CLAUDE.md` line
+  again.
 - The line reaches top-level conversations only, never a subagent: an area
   agent, a conversation subagent, a runbook step agent or a delegated
   `/task-implement` agent reads the same `CLAUDE.md` and is still not in the
@@ -100,10 +103,31 @@ other areas launch.
 
 ### Handoff files
 
-One per area, at `.claude/sessions/<session-file-stem>/agent-<area>.md` —
-under `.claude/sessions/pending/` before the first `/session-save` of the
-conversation, moved into the session's folder once that file exists. The
-agent reads it first and rewrites it at the end of each task: current state
+One per area, at `.claude/sessions/pending/<id>/agent-<area>.md` for the
+whole conversation, before and after any `/session-save`. `<id>` is the
+conversation id, `YYYY-MM-DD-HHMM-<4 random lowercase alphanumerics>`,
+picked from one clock read when the mode turns on, so two orchestrated
+conversations on one machine never share a folder. The folder is
+git-ignored: the orchestrator writes `.claude/sessions/pending/.gitignore`
+holding `*` when it is missing, and never edits the project's own
+`.gitignore`, so it works in every repo with no setup step and two machines
+never clash on tracked handoffs. When `git ls-files` finds tracked files
+under `pending/`, the orchestrator only names the command that untracks
+them, from a supporting file read only in that case, and never runs it.
+
+A folder's modification time, and that of its files, is its only sign of
+life: the orchestrator touches its folder when the mode turns on, when the
+mode is re-confirmed after compaction, at every batch launch and at every
+check-in, and each agent's handoff write refreshes it too. When the mode
+turns on, and in `/session-save`, one shell command sweeps every other
+pending folder holding nothing modified in the last 14 days — the same
+window as `/session-resume`'s staleness flag — and reports a count, only
+when it is above zero; nothing is listed, read or asked. A conversation that
+resumed from a session with saved handoffs seeds its pending folder from
+them with plain `cp` (fresh times, so a seeded folder is not born stale),
+never reading them and keeping any area that already has a pending file.
+
+The agent reads its handoff first and rewrites it at the end of each task: current state
 only, no history, under about 120 lines, written for a reader with no
 context. Contents: the files and functions the area owns; constants and
 their values; rules the owner set; the rejected-by-owner list (always kept,
@@ -153,10 +177,10 @@ whether to iterate or check in.
 
 One commit per area, made one at a time, at the end. Only the orchestrator
 stages and commits; parallel agents never touch git's index. A shared file
-rides with the area that changed it most. Then `/session-save`, and the
-pending handoffs move into the session's folder. Checking in on the user's
-word is a confirmation gate (class 1), so under `unattended` it passes on
-its own.
+rides with the area that changed it most. Then `/session-save`, which
+commits a snapshot copy of the pending handoffs into the session's folder.
+Checking in on the user's word is a confirmation gate (class 1), so under
+`unattended` it passes on its own.
 
 ### Failures and NEVER
 
@@ -182,6 +206,8 @@ NEVER:
 - retry something on the handoff's rejected list;
 - check in a catch-all, temp or noise files, or the session folder unless
   the owner asks;
+- read, list or delete another conversation's pending folder — the sweep
+  alone removes stale ones;
 - spawn an agent for a note that is a question.
 
 ### Boundary with other commands (Option 3)
@@ -210,19 +236,26 @@ The mode changes only how work runs:
 
 ### Session commands
 
-`/session-save` moves `pending/` handoffs into the new session's folder
-`<session-file-stem>/` and stages them with the session file.
-`/session-resume` and `/session-describe` list the areas found in the
-session's folder; the resumed orchestrator gives each area's next agent its
-handoff path.
+`/session-save` is the only thing that makes handoffs permanent: it copies
+the conversation's pending handoffs into the new session's folder
+`<session-file-stem>/` and stages the copies with the session file, leaving
+the pending files in place and earlier saves' folders alone; superseding a
+resumed session file removes that file's folder with it. It takes the
+pending folder from the summary line or the mode-on confirmation, never by
+listing `pending/`, and runs the sweep. `/session-resume` and
+`/session-describe` list the areas found in the session's folder; the
+resumed orchestrator copies them into its own pending folder.
 
 ## Data and state
 
-- **Area handoffs** — `.claude/sessions/<stem>/agent-<area>.md` or
-  `.claude/sessions/pending/agent-<area>.md`; current state of one area,
-  rewritten by its agent; committed with the session by `/session-save`.
+- **Area handoffs** — `.claude/sessions/pending/<id>/agent-<area>.md`,
+  git-ignored by `.claude/sessions/pending/.gitignore`; current state of one
+  area, rewritten by its agent; its modification time is the folder's sign
+  of life. `/session-save` commits a snapshot copy at
+  `.claude/sessions/<stem>/agent-<area>.md`.
 - **The mode flag** — in the conversation, re-stated in a context summary
-  as `orchestrator mode: on` or `orchestrator mode: off`; its starting value
+  as `orchestrator mode: on — handoffs in .claude/sessions/pending/<id>/` or
+  `orchestrator mode: off`; its starting value
   for a top-level conversation comes from the project's `CLAUDE.md` line
   `Orchestrate mode policy: on`. No other file.
 - **In memory only:** the area split, the batch's reports, the convergence
@@ -234,7 +267,8 @@ handoff path.
 /orchestrate-mode [<notes>] [--model <m>]   on; notes are the first batch
 /orchestrate-mode --off                      off for the rest of the conversation
 Orchestrate mode policy: on|off              (CLAUDE.md) on by default in every top-level conversation; absent = off
-orchestrator mode: on                        (context summary) the mode survives compaction
+orchestrator mode: on — handoffs in .claude/sessions/pending/<id>/
+                                             (context summary) the mode and its folder survive compaction
 orchestrator mode: off                       (context summary) a --off survives compaction
 ```
 
@@ -250,7 +284,7 @@ failed quick check commits nothing.
   question rules.
 - [session-continuity](./session-continuity.md) and
   [session-readers](./session-readers.md) — the store the handoffs live in,
-  and the commands that move and list them.
+  and the commands that snapshot and list them.
 - [quick-implement](./quick-implement.md) — the implementation step the
   mode splits.
 - [task-implement-launcher](./task-implement-launcher.md) — the `--agents`
