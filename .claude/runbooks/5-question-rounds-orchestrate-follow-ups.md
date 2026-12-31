@@ -64,7 +64,7 @@ Context: none
 
 Done: 2026-12-31, commit `7b5b224` (33 files, +177/-138). Wrong premise: orchestrate-mode and /quick-implement's area agents receive no policy, so neither gained a `--page` / `--chat` hand-down and orchestrate-mode was left unedited.
 
-## [ ] 6. Implement task 346 — add the project page protocol and its tabbed shell to interaction-engine
+## [x] 6. Implement task 346 — add the project page protocol and its tabbed shell to interaction-engine
 
 Depends on: 4
 
@@ -74,11 +74,14 @@ Context: none
 /task-implement 346 --review --rounds 2
 ```
 
+Done: 2026-12-31, commit `53f7ed4` (8 files, +406/-22). Wrong premise: artifact database rules take no wildcard but `{self}`, so the answer/owner access split cannot be enforced; on the user's answer the layout stays `interviews/<id>/answers/…`, the database keeps default access, and `page.md` states a write convention instead.
+
 ## [ ] 7. Implement task 347 — add the questions view and the interview protocol to the project page
 
 Depends on: 6
 
-Context: none
+Context:
+- 2026-12-31 (from step 6): the artifact database cannot enforce the task's access split (rule paths take no wildcard but `{self}`). Answers stay at `interviews/<id>/answers/r<n>-<question id>` under the platform's default access; `skills/interaction-engine/references/page.md` states the convention instead — an agent writes only to a page its user owns, and on any other page writes answers only. The questions view fills the slot the shell (`assets/page.html`) leaves for interview tabs.
 
 ```prompt
 /task-implement 347 --review --rounds 2

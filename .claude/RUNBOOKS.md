@@ -10,6 +10,6 @@ Status: [RUNNING]
 File: .claude/runbooks/5-question-rounds-orchestrate-follow-ups.md
 Created: 2026-12-31
 Source: free-form description
-Steps: 5/8
+Steps: 6/8
 
 ---
