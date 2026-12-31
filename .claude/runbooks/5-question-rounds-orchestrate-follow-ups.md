@@ -4,7 +4,7 @@ Created: 2026-12-31 · Source: free-form description · Model: opus
 Last step number: 8
 Sequencing: Steps 2–7 also share skills/interaction-engine/SKILL.md or skills/orchestrate-mode/SKILL.md, so they keep list order even where Depends on: leaves them unordered.
 
-## [ ] 1. Implement task 341 — default the review flags of /task-implement steps in /runbook-create
+## [x] 1. Implement task 341 — default the review flags of /task-implement steps in /runbook-create
 
 Depends on: none
 
@@ -13,6 +13,8 @@ Context: none
 ```prompt
 /task-implement 341 --review --rounds 2
 ```
+
+Done: 2026-12-31, commit `ef634b4` (10 files, +197/-69). An invalid `Runbook review policy:` value stops /runbook-create with a one-line error, as the `Interaction policy:` line does.
 
 ## [ ] 2. Implement task 342 — let a project turn orchestrate mode on by default
 
