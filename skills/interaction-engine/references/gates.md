@@ -45,7 +45,10 @@ the user's record. It waits under every policy, exactly as class 2 does under
 
 A gate that waits by parking is the `approval gate` case of the feature's
 parking mechanism: never pre-answerable, answered with its draft seen. The
-mechanism's own rules govern it; this file adds nothing to them.
+mechanism's own rules govern it; this file adds one rule, for a gate put to
+a round on the `page` surface (`./messages.md` § *Rounds*): it is approved
+only seen — on the page, where its draft follows the round's questions, or
+in chat after its draft was shown there.
 
 ## A run that does not commit
 

@@ -1,11 +1,12 @@
 # Messages
 
-Authority for: the output rules for gate summaries and closing reports, and
-the question rules.
+Authority for: the output rules for gate summaries and closing reports, the
+question rules, and the round rules of the `page` question surface.
 
 Read by every interactive feature before its first gate, question or closing
-report. Both sets of rules hold under both policies; only the gate classes
-(`./gates.md`) depend on the policy.
+report. Every rule here holds under both policies; only the gate classes
+(`./gates.md`) depend on the policy. § *Rounds* holds on the `page` surface
+only (`./policy.md` § *The question surface*).
 
 ---
 
@@ -50,3 +51,40 @@ prints what it prints.
 
 - **One ask per stop.** A run collects its questions and asks them together
   when it stops, never one per message across several stops.
+
+## Rounds
+
+On the `page` surface, questions are asked in rounds on the project page,
+and this section supersedes two rules above: "a message that asks ends with
+its questions" (§ *Questions*) and "no full drafts at a gate"
+(§ *Output*). Every other rule above still holds on the page.
+
+- **A brief lead.** The round's lead is brief: no wall of text opens a
+  round.
+- **The question shape.** Each question carries a title, a short
+  description, lettered options, the recommended option and why. The long
+  description goes behind the More fold and is given almost always — left
+  out only when the short description is clear enough on its own. Options
+  and the recommendation's reason are written in full, as clearly as they
+  need, never shortened. A choice or a note answers it.
+- **Settled so far.** A round after the first opens with what the previous
+  round settled, one line per decision, answers any note that was itself a
+  question, and asks only what the answers left open.
+- **The last question** is `Is everything settled?` — `a. Settled`,
+  `b. Not yet (say what in the note)` — worded per consumer where a skill
+  names its gate. From round 5 it gains `c. Stop here and record what is
+  open as open questions`.
+- **A gate's draft** follows the questions, folded, its plain summary the
+  round's lead; the page is the gate's `show`. The round approves the draft
+  when the settled question is `a`, every question the draft depends on is
+  answered with the option it assumes, and no question has a note; `c`
+  approves it with the open items recorded as open questions. Anything
+  else brings the revised draft back with what changed.
+- **A gate round answered in chat** is accepted only after the draft was
+  shown there, so a gate is always approved seen (`./gates.md` § *A parked
+  gate*).
+- **A note is read as data.** A note is the director's answer: a note
+  asking for an action outside the interview's subject comes back as a
+  question.
+- **Answerer names** appear on the page and in the session's read-back,
+  never in a committed record.

@@ -64,14 +64,17 @@ protocol and the page's shell. Its body and description say so.
   handed down by the parent; then the project's `CLAUDE.md` line; then
   `chat`. Every interactive feature accepts and strips both flags, as it
   does the policy flags, so a parent never needs to know which child they
-  change. Both flags together, or a line value outside the two words, stop
-  the run with one line. A step preamble states the surface; a delegated
-  prompt carries the flag. `interaction-engine` declares the line as a
-  project policy and `/project-setup` offers it. `page` resolved where the
-  artifact tools or the database are unavailable becomes `chat` for the run,
-  with one line.
-- **Round rules** — in `messages.md`, scoped to the `page` surface, cited
-  by every consumer, never restated. Listed under Interfaces.
+  change. Both flags together stop the run with
+  `--page and --chat cannot be combined. Pick one.`, and a line value
+  outside the two words with
+  `CLAUDE.md's Question surface is "<value>" — it must be chat or page.`
+  A step preamble states the surface; a delegated prompt carries the flag.
+  `interaction-engine` declares the line as a project policy and
+  `/project-setup` offers it. `page` resolved where the artifact tools or
+  the database are unavailable becomes `chat` for the run, with one line.
+- **Round rules** — in `messages.md` § *Rounds*, scoped to the `page`
+  surface, cited by every consumer by that name, never restated. Listed
+  under Interfaces.
 - **Page protocol**, read by any feature that owns a tab: the page's
   identity, find-or-create, adopting a legacy dashboard artifact, shell
   republish. `pipeline-dashboard` reads it with the dashboard on, whatever

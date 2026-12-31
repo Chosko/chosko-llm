@@ -2,6 +2,11 @@
 
 User-facing changes per root `VERSION`, highest version first. Rules and schema: `docs/authoring-guide.md` § Versioning.
 
+## 1.106.0 — 2026-12-31
+
+- **New opt-in `CLAUDE.md` line `Question surface: chat | page`** and the `--page` / `--chat` flags decide where a run's questions are answered: in chat, the default, or in rounds on a private project page. The surface is independent of `attended` / `unattended`. `page` falls back to chat, with one line, where the artifact tools are unavailable; nothing asks on the page yet. `interaction-engine` 0.5.0 carries the setting, the round rules that hold on the page only, and the rule that a gate is approved only with its draft seen. Chat questions are unchanged.
+- **`/project-setup` 0.15.0 offers the line**, chat by default.
+
 ## 1.105.0 — 2026-12-31
 
 - **Orchestrate mode keeps each conversation's area handoffs in its own git-ignored folder**, `.claude/sessions/pending/<id>/`, for the whole conversation, so two orchestrated conversations or two machines no longer overwrite each other's handoffs. The folder is ignored by a `.gitignore` written inside `pending/`; your project's `.gitignore` is untouched. If git already tracks files there, you get one line with the command to untrack them. The folder rides through compaction in the summary line. `orchestrate-mode` 0.3.0, `interaction-engine` 0.4.0.

@@ -209,7 +209,7 @@ Preconditions: 342
 
 ## 344. Add the question surface and the page round rules to `interaction-engine`
 
-Status: [MISSING]
+Status: [DONE]
 Target: claude
 Files: skills/interaction-engine/references/policy.md, skills/interaction-engine/references/messages.md, skills/interaction-engine/references/gates.md, skills/interaction-engine/SKILL.md, commands/project-setup.md, .claude/domain/features/question-rounds.md, VERSION, CHANGELOG.md
 Preconditions: 341, 342
