@@ -28,7 +28,7 @@ Context: none
 
 Done: 2026-12-31, commit `1db1939` (12 files, +157/-68). Also updated the interaction-engine, orchestrate-mode and setup-commands context files for the new line.
 
-## [ ] 3. Implement task 343 — keep orchestrate-mode's area handoffs in a git-ignored folder until /session-save
+## [x] 3. Implement task 343 — keep orchestrate-mode's area handoffs in a git-ignored folder until /session-save
 
 Depends on: 2
 
@@ -37,6 +37,8 @@ Context: none
 ```prompt
 /task-implement 343 --review --rounds 2
 ```
+
+Done: 2026-12-31, commit `c2f1ec1` (15 files, +287/-113). The pending-folder sweep is stated once in interaction-engine's `mode.md`; the mode-on confirmation line now ends with the pending handoff folder, which /session-save reads.
 
 ## [ ] 4. Implement task 344 — add the question surface and the page round rules to interaction-engine
 
