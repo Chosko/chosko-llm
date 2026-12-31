@@ -16,7 +16,7 @@ Context: none
 
 Done: 2026-12-31, commit `ef634b4` (10 files, +197/-69). An invalid `Runbook review policy:` value stops /runbook-create with a one-line error, as the `Interaction policy:` line does.
 
-## [ ] 2. Implement task 342 — let a project turn orchestrate mode on by default
+## [x] 2. Implement task 342 — let a project turn orchestrate mode on by default
 
 Depends on: none
 
@@ -25,6 +25,8 @@ Context: none
 ```prompt
 /task-implement 342 --review --rounds 2
 ```
+
+Done: 2026-12-31, commit `1db1939` (12 files, +157/-68). Also updated the interaction-engine, orchestrate-mode and setup-commands context files for the new line.
 
 ## [ ] 3. Implement task 343 — keep orchestrate-mode's area handoffs in a git-ignored folder until /session-save
 
