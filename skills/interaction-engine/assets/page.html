@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-shell" content="1">
+<title>Pipeline project page</title>
+<meta name="claude:search" content="A project page for a software pipeline, with one tab per interview or progress view. The tab bar runs newest first, each tab with a badge counting its open questions or showing its status. Also known as a project hub, question board or progress dashboard.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5f8, #0f151e);
+  --panel: light-dark(#ffffff, #172030);
+  --ink: light-dark(#16202e, #e6ebf2);
+  --muted: light-dark(#5b6676, #93a0b2);
+  --line: light-dark(#d8dee7, #26324a);
+  --done: light-dark(#2f8a5b, #4fbf84);
+  --run: light-dark(#d9821e, #f0a043);
+  --fail: light-dark(#c2402f, #ef6a57);
+  --on-run: #1b1206;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 16px; }
+header { padding-block: 24px 0; border-bottom: 1px solid var(--line); background: var(--panel); }
+h1 { margin: 0 0 14px; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; overflow-wrap: anywhere; }
+nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav a { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; color: var(--muted); text-decoration: none; font-weight: 600; }
+nav a[aria-current] { background: var(--bg); color: var(--ink); border-color: var(--line); }
+nav a:focus-visible { outline: 2px solid var(--run); outline-offset: -2px; }
+.badge { min-width: 24px; padding: 1px 8px; border-radius: 99px; font-size: 13px; text-align: center; background: var(--run); color: var(--on-run); }
+.badge.done { background: var(--done); color: #fff; }
+.badge.wait { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+.badge.text { background: var(--line); color: var(--ink); }
+main { padding-block: 24px 64px; }
+.status { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.status:empty { display: none; }
+.notice { border: 1px solid var(--line); border-left: 4px solid var(--fail); background: var(--panel); border-radius: 10px; padding: 12px 16px; overflow-wrap: anywhere; }
+.empty { color: var(--muted); }
+.tab { display: block; }
+@media (prefers-reduced-motion: no-preference) { .badge { transition: background .2s; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1 id="title">Project page</h1>
+<nav id="tabs" aria-label="Tabs"></nav>
+</div></header>
+<main class="wrap">
+<p class="status" id="status">Connecting to the page's database…</p>
+<div id="view"></div>
+</main>
+<script>
+{
+const SCHEMA = 1;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+let db = null, user = null, comments = null;
+const S = { meta: undefined, tabs: null, rounds: {}, answers: {}, subs: {} };
+const BASE = document.title;
+const views = {}, loading = {};
+
+window.pageViews = Object.freeze({ register(kind, view) { if (typeof kind === 'string' && view && typeof view.render === 'function') views[kind] = view; } });
+
+function status(t) { $('status').textContent = t; }
+function answered(a) { return !!(a && (a.choice || (typeof a.note === 'string' && a.note.trim()))); }
+function latest(id) { const r = S.rounds[id]; return r && r.length ? r[r.length - 1] : null; }
+
+// null while the tab's data has not arrived; otherwise the open count on its latest round.
+function openCount(id) {
+  if (S.rounds[id] === undefined || S.answers[id] === undefined) return null;
+  const r = latest(id); if (!r) return 0;
+  const ans = S.answers[id];
+  return (r.questions || []).filter(q => !answered(ans['r' + r.n + '-' + q.id])).length;
+}
+
+function badgeFor(t) {
+  if (t.kind === 'interview') {
+    const n = openCount(t.id);
+    if (n === null) return el('span', 'badge wait', '…');
+    return n ? el('span', 'badge', String(n)) : el('span', 'badge done', '✓');
+  }
+  if (t.badge == null || t.badge === '') return null;
+  return el('span', 'badge text', String(t.badge));
+}
+
+function current() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (!S.tabs) return null;
+  return S.tabs.find(t => t.id === h) || S.tabs[0];
+}
+
+function drawTabs() {
+  if (!supported()) return;
+  const nav = $('tabs'), cur = current();
+  nav.textContent = '';
+  if (!S.tabs) return;
+  S.tabs.forEach(t => {
+    const a = el('a', '', t.title || t.id);
+    a.href = '#' + encodeURIComponent(t.id);
+    if (cur && cur.id === t.id) a.setAttribute('aria-current', 'page');
+    const b = badgeFor(t); if (b) a.append(b);
+    nav.append(a);
+  });
+  const total = S.tabs.reduce((s, t) => s + (t.kind === 'interview' ? (openCount(t.id) || 0) : 0), 0);
+  document.title = (total ? '(' + total + ') ' : '') + BASE;
+}
+
+function missing(host, t) {
+  host.append(el('p', 'notice', 'The view for this tab (' + (t.kind || 'no kind') + ') is not in this page. The other tabs keep working.'));
+}
+
+// The questions view, for tabs of kind "interview". Its slot is filled by a later shell version.
+const questionsView = null;
+
+function loadView(kind) {
+  if (views[kind] || loading[kind]) return loading[kind] || Promise.resolve();
+  loading[kind] = new Promise(done => {
+    const s = document.createElement('script');
+    s.src = 'views/' + encodeURIComponent(kind) + '.js';
+    s.onload = () => done(); s.onerror = () => done();
+    document.body.append(s);
+  });
+  return loading[kind];
+}
+
+let shown = null, tabsWatched = false;
+function drawView() {
+  const v = $('view'), t = current();
+  if (shown && t && shown === t.id + ':' + t.kind && v.firstChild) return;
+  v.textContent = '';
+  shown = t ? t.id + ':' + t.kind : null;
+  if (!t) { if (S.tabs) v.append(el('p', 'empty', 'Nothing is on this page yet.')); return; }
+  const host = el('section', 'tab'); host.dataset.tab = t.id; v.append(host);
+  const ctx = { db, get user() { return user; }, get comments() { return comments; }, rounds: S.rounds[t.id], answers: S.answers[t.id] };
+  if (t.kind === 'interview') {
+    if (questionsView) questionsView.render(host, t, ctx); else missing(host, t);
+    return;
+  }
+  if (!t.kind || !/^[a-z0-9-]+$/.test(t.kind)) { missing(host, t); return; }
+  const go = () => {
+    if (host.parentNode !== v) return;
+    host.textContent = '';
+    const view = views[t.kind];
+    if (!view) { missing(host, t); return; }
+    try { view.render(host, t, ctx); } catch (e) { host.textContent = ''; host.append(el('p', 'notice', 'This tab\'s view failed to draw. The other tabs keep working.')); }
+  };
+  if (views[t.kind]) go(); else { host.append(el('p', 'empty', 'Loading this tab…')); loadView(t.kind).then(go); }
+}
+
+function supported() { return !!(S.meta && typeof S.meta.schema === 'number' && S.meta.schema <= SCHEMA); }
+function render() { if (!supported()) return; drawTabs(); drawView(); }
+
+function watchInterview(id) {
+  if (S.subs[id]) return; S.subs[id] = true;
+  db.collection('interviews/' + id + '/rounds').onSnapshot(snap => {
+    if (snap.metadata.fromCache && snap.empty) return;
+    S.rounds[id] = snap.docs.map(d => d.data()).filter(r => r && typeof r.n === 'number').sort((a, b) => a.n - b.n);
+    drawTabs();
+  }, e => status('Could not read the rounds of ' + id + ' (' + ((e && e.code) || 'error') + ').'));
+  db.collection('interviews/' + id + '/answers').onSnapshot(snap => {
+    if (snap.metadata.fromCache && snap.empty) return;
+    const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); });
+    S.answers[id] = m;
+    drawTabs();
+  }, e => status('Could not read the answers of ' + id + ' (' + ((e && e.code) || 'error') + ').'));
+}
+
+function start() {
+  db.doc('meta/page').onSnapshot(snap => {
+    if (snap.metadata.fromCache && !snap.exists) return;
+    clearTimeout(wait);
+    const m = snap.exists ? snap.data() : null;
+    if (!m) { S.meta = null; status('This page has not been set up yet: its meta/page record is missing.'); return; }
+    if (typeof m.schema !== 'number' || m.schema > SCHEMA) {
+      S.meta = null;
+      status('This page holds data in schema ' + String(m.schema) + ', which this shell (schema ' + SCHEMA + ') does not understand. Run any pipeline command on this project to update the page.');
+      $('tabs').textContent = ''; $('view').textContent = ''; shown = null;
+      return;
+    }
+    const was = supported();
+    S.meta = m; status('');
+    if (!tabsWatched) { tabsWatched = true; watchTabs(); } else if (!was) { shown = null; render(); }
+  }, e => { clearTimeout(wait); status('Could not read the page (' + ((e && e.code) || 'error') + ').'); });
+}
+
+function watchTabs() {
+  db.collection('tabs').onSnapshot(snap => {
+    if (snap.metadata.fromCache && snap.empty) return;
+    S.tabs = snap.docs.map(d => Object.assign({}, d.data(), { id: d.id }))
+      .sort((a, b) => (Number(b.order) || 0) - (Number(a.order) || 0));
+    S.tabs.filter(t => t.kind === 'interview').forEach(t => watchInterview(t.id));
+    render();
+  }, e => status('Could not read the tabs (' + ((e && e.code) || 'error') + ').'));
+}
+
+const proj = BASE.replace(/^Pipeline\s*/, '');
+$('title').textContent = proj && proj !== 'project page' ? proj : 'Project page';
+window.addEventListener('hashchange', render);
+const wait = setTimeout(() => { if (!S.meta) status('The page\'s database has not answered yet. What is shown may be out of date.'); }, 10000);
+if (window.claude && window.claude.use) {
+  window.claude.use('user').then(u => { user = u; }, () => {});
+  window.claude.use('comments').then(c => { comments = c; }, () => {});
+  window.claude.use('db').then(d => {
+    if (!d) { clearTimeout(wait); status('The page\'s database is not available in this view. Sign in on claude.ai to see this page.'); return; }
+    db = d; start();
+  }, () => { clearTimeout(wait); status('The page\'s database is not available.'); });
+} else { clearTimeout(wait); status('Open this page on claude.ai to see it.'); }
+render();
+}
+</script>
+</body>
+</html>

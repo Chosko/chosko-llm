@@ -229,7 +229,7 @@ Feature: question-rounds
 
 ## 346. Add the project page protocol and its tabbed shell to `interaction-engine`
 
-Status: [MISSING]
+Status: [DONE]
 Target: claude
 Files: skills/interaction-engine/references/page.md, skills/interaction-engine/assets/page.html, skills/interaction-engine/SKILL.md, .claude/domain/features/question-rounds.md, VERSION, CHANGELOG.md
 Preconditions: 344

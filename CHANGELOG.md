@@ -2,6 +2,12 @@
 
 User-facing changes per root `VERSION`, highest version first. Rules and schema: `docs/authoring-guide.md` § Versioning.
 
+## 1.108.0 — 2026-12-31
+
+- **`interaction-engine` 0.6.0 carries the project page:** one private claude.ai artifact per project, titled `Pipeline <repo>`. A feature that owns a tab finds it (a cached URL, then your own artifacts), adopts a legacy dashboard artifact or creates it. The shell is republished only when a newer one ships, and other features' views and data are kept. The URL cache sits in your user scope, and nothing is written to the project.
+- **The page's shell** draws a tab bar newest first, each tab with a badge: open questions or a done mark for an interview, the tab's own badge for a progress view, and a loading mark until its data arrives. A tab whose view is missing says so while the others keep working. Nothing asks questions on the page yet.
+- On a page you don't own, an agent writes answers only; everything else on the page is written by the owner's own runs.
+
 ## 1.107.0 — 2026-12-31
 
 - **Every interactive command and skill accepts `--page` / `--chat`** beside `--attended` / `--unattended`, strips them, and resolves the question surface with the policy, so a parent can pass both to any child without knowing which one uses them. Usage lines show the new flags; nothing new asks on the page yet.

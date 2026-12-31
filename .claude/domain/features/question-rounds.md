@@ -28,7 +28,7 @@ In scope:
   `--chat` flags: precedence, hand-down, argument errors, the setup offer.
 - The round rules, in `messages.md`, scoped to the `page` surface.
 - The project page: its identity, how it is found or created, its shell and
-  tab model, its database layout and rules, and the questions view.
+  tab model, its database layout and write convention, and the questions view.
 - The interview protocol the main session follows on the `page` surface:
   open an interview, ask a round, read the answers, close the interview.
 
@@ -75,13 +75,13 @@ protocol and the page's shell. Its body and description say so.
 - **Round rules** — in `messages.md` § *Rounds*, scoped to the `page`
   surface, cited by every consumer by that name, never restated. Listed
   under Interfaces.
-- **Page protocol**, read by any feature that owns a tab: the page's
-  identity, find-or-create, adopting a legacy dashboard artifact, shell
-  republish. `pipeline-dashboard` reads it with the dashboard on, whatever
-  the surface.
+- **Page protocol**, `interaction-engine`'s `references/page.md`, read by
+  any feature that owns a tab: the page's identity, find-or-create, adopting
+  a legacy dashboard artifact, shell republish. `pipeline-dashboard` reads
+  it with the dashboard on, whatever the surface.
 - **Interview protocol**, read only when the surface is `page`: open, ask,
   read, close, wake routing, fallback.
-- **The shell.** Static, published once per project, republished only when
+- **The shell.** `interaction-engine`'s `assets/page.html`. Static, published once per project, republished only when
   a shipped version is newer than the live one. It reads the tab list from
   the database and draws a tab bar newest first: the tab with the highest
   `order` is leftmost and is the one the page opens on, older tabs to its
@@ -112,8 +112,10 @@ question shape; where it and this design differ, the design wins.
   searched among the user's own artifacts only, never ones shared with
   them; with several, the oldest is the page and the others are named in
   one line. A legacy dashboard artifact titled `Pipeline <folder>` is
-  adopted and renamed. A per-user cache of the URL in the user scope speeds
-  the lookup and is never the source of truth. Nothing is committed to the
+  adopted and renamed. A per-user cache of the URL speeds the lookup and is
+  never the source of truth: one `url` file in the user scope, in an
+  `interaction-engine` folder named by the same `<repo>` rule as the
+  title. Nothing is committed to the
   project. A collaborator's run finds or creates a page of their own.
 - **The database.** The session is the source of truth for questions, the
   page for answers.
@@ -135,8 +137,13 @@ question shape; where it and this design differ, the design wins.
   - `interviews/<id>/answers/r<n>-<question id>` — choice, note, answerer,
     time; an overwrite by a different answerer keeps the previous answer
     beside it, and the card shows both.
-- **Rules.** Answers are writable by anyone the owner lets answer; rounds,
-  tabs, interviews and meta only by the owner and editors.
+- **Writes.** A convention, not an enforced rule: an agent writes only to
+  a page its user owns, and on any other page writes answers and nothing
+  else, so rounds, tabs, interviews and meta are written only by the
+  owner's own runs. The database keeps the platform's default access: a
+  rule path takes no wildcard but `{self}`, so answers under
+  `interviews/<id>/` cannot be opened wider than their rounds, and the
+  people the owner shares the page with are trusted.
 - **Lifetime.** An interview's documents and tab are deleted once its
   consumer has committed the record. A page holds up to 100 MB, a document
   256 KiB.

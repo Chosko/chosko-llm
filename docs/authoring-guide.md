@@ -998,8 +998,9 @@ A home is derived in two places, neither of them a citation:
   but that state's own path: `/session-statusline` locating the statusline
   script and the user `settings.json` (the statusline kind is global-only, so
   no `--local` copy exists for a relative path to find), and
-  `pipeline-dashboard`'s per-project state folder (kept out of every working
-  tree, whichever scope the skill is installed in). Citing another shipped
+  `pipeline-dashboard`'s per-project state folder and the project page's URL
+  cache in `interaction-engine`'s `references/page.md` (both kept out of
+  every working tree, whichever scope the skill is installed in). Citing another shipped
   file from those bodies still follows the relative rule.
 
 The guard proves absence of that one shape and nothing more. Whether a
