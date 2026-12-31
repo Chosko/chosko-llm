@@ -1,0 +1,90 @@
+# Runbook: question-rounds-orchestrate-follow-ups
+
+Created: 2026-12-31 · Source: free-form description · Model: opus
+Last step number: 8
+Sequencing: Steps 2–7 also share skills/interaction-engine/SKILL.md or skills/orchestrate-mode/SKILL.md, so they keep list order even where Depends on: leaves them unordered.
+
+## [ ] 1. Implement task 341 — default the review flags of /task-implement steps in /runbook-create
+
+Depends on: none
+
+Context: none
+
+```prompt
+/task-implement 341 --review --rounds 2
+```
+
+## [ ] 2. Implement task 342 — let a project turn orchestrate mode on by default
+
+Depends on: none
+
+Context: none
+
+```prompt
+/task-implement 342 --review --rounds 2
+```
+
+## [ ] 3. Implement task 343 — keep orchestrate-mode's area handoffs in a git-ignored folder until /session-save
+
+Depends on: 2
+
+Context: none
+
+```prompt
+/task-implement 343 --review --rounds 2
+```
+
+## [ ] 4. Implement task 344 — add the question surface and the page round rules to interaction-engine
+
+Depends on: 1, 2
+
+Context: none
+
+```prompt
+/task-implement 344 --review
+```
+
+## [ ] 5. Implement task 345 — make every interactive feature accept, strip and hand down --page / --chat
+
+Depends on: 4
+
+Context: none
+
+```prompt
+/task-implement 345 --review --rounds 2
+```
+
+## [ ] 6. Implement task 346 — add the project page protocol and its tabbed shell to interaction-engine
+
+Depends on: 4
+
+Context: none
+
+```prompt
+/task-implement 346 --review --rounds 2
+```
+
+## [ ] 7. Implement task 347 — add the questions view and the interview protocol to the project page
+
+Depends on: 6
+
+Context: none
+
+```prompt
+/task-implement 347 --review --rounds 2
+```
+
+## [ ] 8. Implement task 348 — update documentation for feature question-rounds
+
+Depends on: 4, 5, 6, 7
+
+Context: none
+
+```prompt
+/task-implement 348
+```
+
+## Do not re-propose
+
+- Splitting a step into separate implement and review steps: the user chose one `/task-implement <n> --review` step per task.
+- Changing a step's review flags: the user set them — `--review` for implementation, `--review --rounds 2` for complex work, none for the documentation-only task 348. Task 341 changes /runbook-create's default for future runbooks; this runbook's flags stay as written.
