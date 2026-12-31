@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions chosko-llm</title>
+<meta name="claude:search" content="A question page where a design interview is answered in rounds. Each round lists what the previous one settled, then question cards with context, lettered options, a recommendation and a note box; answers save as you type. A button sends the finished round back to Claude. Also known as a questionnaire, interview sheet or decision form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--band:light-dark(#4fb3e8,#123a5c);--ink:light-dark(#10223a,#e6eef7);--soft:light-dark(#4a5d75,#9fb3c8);
+--line:light-dark(#d6e3ee,#233a55);--card:light-dark(#f4f9fd,#10213a);--acc:#ff7a1a;--ok:light-dark(#1d7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+header{background:var(--band);color:#10223a;padding:28px 16px 0}
+:root[data-theme=dark] header{color:#e6eef7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header{color:#e6eef7}}
+.wrap{max-width:860px;margin:0 auto}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:8px 0 18px;max-width:60ch}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:10px 14px;border-radius:10px 10px 0 0;color:inherit;text-decoration:none;font-weight:600;background:rgba(255,255,255,.25)}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav .badge{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;font-size:13px}
+nav .badge.done{background:var(--ok)}
+nav .badge.wait{background:transparent;color:inherit;opacity:.6}
+main{padding:24px 16px 64px}
+.status{color:var(--soft);font-size:14px;margin:0 0 16px}
+.round{border:1px solid var(--line);border-radius:14px;margin:0 0 20px;background:var(--bg)}
+.round>summary{cursor:pointer;padding:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;list-style:none}
+.round>summary::-webkit-details-marker{display:none}
+.q details.more{margin:0 0 10px}.q details.more>summary{cursor:pointer;color:var(--acc);font-size:14px}
+.round>summary h2{font-size:24px}
+.rp{color:var(--soft);font-size:14px}
+.body{padding:0 16px 16px}
+.intro{margin:0 0 16px}
+.box{background:var(--card);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.box h3{font-size:17px;margin:0 0 6px}
+.box ul{margin:0;padding-left:20px}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q.done .st{color:var(--ok)}
+.qh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.qh b{color:var(--acc);font-family:Outfit,sans-serif;font-size:20px}
+.qh h3{font-size:20px;flex:1}
+.st{font-size:13px;color:var(--soft)}
+.ctx{color:var(--soft);margin:8px 0 12px;max-width:70ch;white-space:pre-line}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;min-height:44px}
+label.opt input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--acc)}
+label.opt.rec{border-color:var(--acc)}
+label.opt .tag{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;color:var(--acc)}
+.why{font-size:15px;margin:8px 0}
+.why b{color:var(--acc)}
+.note label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+textarea{width:100%;min-height:64px;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea:focus,label.opt:focus-within,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.save{font-size:13px;color:var(--soft);min-height:18px}
+.save.err{color:var(--bad);font-weight:600}
+.qa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
+button.reset{background:transparent;color:var(--soft);border:1px solid var(--line);font-size:14px;padding:0 14px;flex:none}
+button.reset:hover{color:var(--ink);border-color:var(--soft)}
+.draft{margin:16px 0}
+.draft>summary{cursor:pointer;font-weight:600;padding:8px 0}
+.draft pre{white-space:pre-wrap;background:var(--card);border-radius:10px;padding:12px;font-size:14px;overflow-x:auto}
+.send{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:16px;border-radius:12px;background:var(--card);margin-top:8px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.send p{margin:0;flex:1 1 240px;font-size:15px}
+.empty{color:var(--soft)}
+@media (prefers-reduced-motion:no-preference){.q{transition:background .2s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Questions</h1>
+<p id="sub">Design interviews for chosko-llm, answered in rounds. Answers save as you type.</p>
+<nav id="tabs" aria-label="Interviews"></nav>
+</div></header>
+<main class="wrap">
+<p class="status" id="status">Connecting to the page's database…</p>
+<div id="view"></div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let db = null, cm = null;
+const S = { interviews: [], rounds: {}, answers: {}, subs: {} };
+const timers = {}, pending = {};
+
+function answered(a) { return !!(a && (a.choice || (a.note && a.note.trim()))); }
+function current() { const h = location.hash.replace(/^#i-/, ''); return S.interviews.find(i => i.id === h) || S.interviews[0]; }
+function latest(id) { const r = S.rounds[id] || []; return r[r.length - 1]; }
+function openCount(id) { if (!S.rounds[id]) return null; const r = latest(id); if (!r) return 0; return r.questions.filter(q => !answered((S.answers[id] || {})['r' + r.n + '-' + q.id])).length; }
+
+function tabs() {
+  const nav = $('tabs'); nav.textContent = '';
+  const cur = current();
+  S.interviews.forEach(i => {
+    const a = el('a', '', i.title); a.href = '#i-' + i.id;
+    if (cur && cur.id === i.id) a.setAttribute('aria-current', 'page');
+    const n = openCount(i.id), b = n === null ? el('span', 'badge wait', '…') : el('span', 'badge' + (n ? '' : ' done'), n ? String(n) : '✓');
+    a.append(b); nav.append(a);
+  });
+  const total = S.interviews.reduce((s, i) => s + (openCount(i.id) || 0), 0);
+  document.title = (total ? '(' + total + ') ' : '') + 'Questions chosko-llm';
+}
+
+function render() {
+  tabs();
+  const v = $('view'), cur = current();
+  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && v.contains(document.activeElement)) { refreshCounts(); return; }
+  v.textContent = '';
+  if (!cur) { v.append(el('p', 'empty', 'No interview is waiting for you.')); return; }
+  watchInterview(cur.id);
+  const rounds = (S.rounds[cur.id] || []).slice().reverse();
+  if (!rounds.length) { v.append(el('p', 'empty', 'The first round has not been published yet.')); return; }
+  rounds.forEach((r, i) => v.append(roundEl(cur.id, r, i === 0)));
+}
+
+function roundEl(iid, r, isLatest) {
+  const d = el('details', 'round'); d.open = isLatest; d.id = 'r' + r.n;
+  const s = el('summary'); s.append(el('h2', '', 'Round ' + r.n), el('span', 'rp'));
+  d.append(s);
+  const b = el('div', 'body');
+  if (r.intro) b.append(el('p', 'intro', r.intro));
+  if (r.settled && r.settled.length) b.append(box('What is settled so far', r.settled));
+  if (r.noteAnswers && r.noteAnswers.length) b.append(box('Answers to your notes', r.noteAnswers.map(x => (x.q ? x.q + ' — ' : '') + x.text)));
+  r.questions.forEach(q => b.append(qEl(iid, r, q)));
+  if (r.draft && r.draft.length) {
+    const dr = el('details', 'draft'); dr.append(el('summary', '', 'The draft to approve (' + r.draft.length + (r.draft.length > 1 ? ' files)' : ' file)')));
+    r.draft.forEach(f => { dr.append(el('h3', '', f.name)); dr.append(el('pre', '', f.text)); });
+    b.append(dr);
+  }
+  if (isLatest) b.append(sendEl(iid, r));
+  d.append(b);
+  setTimeout(() => refreshRound(iid, r), 0);
+  return d;
+}
+
+function box(title, items) { const x = el('div', 'box'); x.append(el('h3', '', title)); const ul = el('ul'); items.forEach(t => ul.append(el('li', '', t))); x.append(ul); return x; }
+
+function qEl(iid, r, q) {
+  const key = 'r' + r.n + '-' + q.id, a = (S.answers[iid] || {})[key] || {};
+  const c = el('section', 'q'); c.dataset.key = key;
+  const h = el('div', 'qh'); h.append(el('b', '', q.label || q.id.toUpperCase()), el('h3', '', q.title), el('span', 'st'));
+  c.append(h);
+  if (q.context) c.append(el('p', 'ctx', q.context));
+  if (q.more) { const m = el('details', 'more'); m.append(el('summary', '', 'More'), el('p', 'ctx', q.more)); c.append(m); }
+  q.options.forEach(([k, t]) => {
+    const l = el('label', 'opt' + (q.recommended === k ? ' rec' : ''));
+    const i = el('input'); i.type = 'radio'; i.name = iid + '-' + key; i.value = k; i.checked = a.choice === k;
+    i.addEventListener('change', () => save(iid, r, q, { choice: k }));
+    const sp = el('span'); sp.append(el('b', '', k + '. '), document.createTextNode(t));
+    if (q.recommended === k) sp.append(el('span', 'tag', 'recommended'));
+    l.append(i, sp); c.append(l);
+  });
+  if (q.why) { const w = el('p', 'why'); w.append(el('b', '', 'Why I recommend it: '), document.createTextNode(q.why)); c.append(w); }
+  const n = el('div', 'note'), lb = el('label', '', 'Your note on ' + (q.label || q.id.toUpperCase())), ta = el('textarea');
+  ta.id = 'n-' + iid + '-' + key; lb.htmlFor = ta.id; ta.value = a.note || '';
+  ta.addEventListener('input', () => save(iid, r, q, { note: ta.value }, 700));
+  const row = el('div', 'qa'), rs = el('button', 'reset', 'Reset');
+  rs.type = 'button'; rs.setAttribute('aria-label', 'Reset ' + (q.label || q.id.toUpperCase()));
+  rs.addEventListener('click', () => {
+    c.querySelectorAll('input[type=radio]').forEach(i => { i.checked = false; });
+    ta.value = ''; save(iid, r, q, { choice: null, note: '' });
+  });
+  row.append(el('div', 'save'), rs);
+  n.append(lb, ta, row); c.append(n);
+  return c;
+}
+
+function sendEl(iid, r) {
+  const w = el('div', 'send'), p = el('p'), btn = el('button', '', 'Send round ' + r.n + ' to Claude');
+  btn.type = 'button'; btn.id = 'send-' + iid;
+  p.textContent = 'When every question has a choice or a note, send the round. If the button is unavailable, reply "go" in the Claude session.';
+  btn.addEventListener('click', async () => {
+    const open = openCount(iid);
+    if (open) { p.textContent = open + ' question' + (open > 1 ? 's are' : ' is') + ' still open: give each a choice or a note first.'; return; }
+    if (!cm) { p.textContent = 'Sending is not available here. Reply "go" in the Claude session.'; return; }
+    btn.disabled = true;
+    try {
+      const can = await cm.canSendToClaude();
+      if (can !== 'available') throw { code: can };
+      const anchor = await cm.anchorFor($('r' + r.n));
+      await cm.sendToClaude({ anchor, text: 'Round ' + r.n + ' of "' + (current() || {}).title + '" is answered (interview ' + iid + '). Read the answers and publish the next round.' });
+      p.textContent = 'Sent. Claude reads the answers and publishes the next round here.';
+    } catch (e) {
+      btn.disabled = false;
+      p.textContent = 'Not sent (' + ((e && e.code) || 'error') + '). Reply "go" in the Claude session instead.';
+    }
+  });
+  w.append(p, btn); return w;
+}
+
+function refreshRound(iid, r) {
+  const ans = S.answers[iid] || {}, rd = $('r' + r.n); if (!rd) return;
+  let done = 0;
+  r.questions.forEach(q => {
+    const key = 'r' + r.n + '-' + q.id, c = rd.querySelector('[data-key="' + key + '"]'); if (!c) return;
+    const ok = answered(ans[key]); if (ok) done++;
+    c.classList.toggle('done', ok); c.querySelector('.st').textContent = ok ? 'answered' : 'open';
+  });
+  rd.querySelector('.rp').textContent = done + ' of ' + r.questions.length + ' answered';
+}
+function refreshCounts() { const cur = current(); if (!cur) return; (S.rounds[cur.id] || []).forEach(r => refreshRound(cur.id, r)); tabs(); }
+
+function save(iid, r, q, patch, delay) {
+  const key = 'r' + r.n + '-' + q.id;
+  S.answers[iid] = S.answers[iid] || {};
+  const a = Object.assign({ round: r.n, q: q.id }, S.answers[iid][key] || {}, patch);
+  S.answers[iid][key] = a; pending[key] = a; refreshCounts();
+  const msg = document.querySelector('[data-key="' + key + '"] .save');
+  if (!db) { if (msg) { msg.textContent = 'Not saved: the database is not available. Copy your answer into the Claude session.'; msg.className = 'save err'; } return; }
+  if (msg) { msg.textContent = 'Saving…'; msg.className = 'save'; }
+  clearTimeout(timers[key]);
+  timers[key] = setTimeout(async () => {
+    const body = Object.assign({}, pending[key], { updatedAt: new Date().toISOString() });
+    try { await db.doc('interviews/' + iid + '/answers/' + key).set(body); if (msg) { msg.textContent = 'Saved'; msg.className = 'save'; } }
+    catch (e) { if (msg) { msg.textContent = 'Not saved (' + ((e && e.code) || 'error') + '). Type again to retry.'; msg.className = 'save err'; } }
+  }, delay || 0);
+}
+
+function watchInterview(id) {
+  if (S.subs[id] || !db) return; S.subs[id] = true;
+  db.collection('interviews/' + id + '/rounds').onSnapshot(snap => {
+    S.rounds[id] = snap.docs.map(d => d.data()).sort((a, b) => a.n - b.n); render();
+  }, e => status('Could not read the rounds (' + ((e && e.code) || 'error') + ').'));
+  db.collection('interviews/' + id + '/answers').onSnapshot(snap => {
+    const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); });
+    Object.keys(pending).forEach(k => { if (timers[k] && m[k]) m[k] = Object.assign({}, m[k], pending[k]); });
+    S.answers[id] = m; refreshCounts(); const c = current(); if (c && c.id === id) fill(id);
+  });
+}
+function fill(id) {
+  const ans = S.answers[id] || {};
+  document.querySelectorAll('.q').forEach(c => {
+    const a = ans[c.dataset.key]; if (!a) return;
+    c.querySelectorAll('input[type=radio]').forEach(i => { i.checked = a.choice === i.value; });
+    const ta = c.querySelector('textarea'); if (ta && document.activeElement !== ta && ta.value !== (a.note || '')) ta.value = a.note || '';
+  });
+}
+function status(t) { $('status').textContent = t; }
+
+window.addEventListener('hashchange', render);
+const wait = setTimeout(() => { if (!db) status('The page\'s database did not answer. Answers cannot be saved here: answer in the Claude session.'); }, 10000);
+if (window.claude && window.claude.use) {
+  window.claude.use('comments').then(c => { cm = c; }, () => {});
+  window.claude.use('db').then(d => {
+    clearTimeout(wait);
+    if (!d) { status('The page\'s database is not available in this view. Answer in the Claude session.'); return; }
+    db = d; status('');
+    db.collection('interviews').onSnapshot(snap => {
+      S.interviews = snap.docs.map(x => Object.assign({ id: x.id }, x.data())).filter(i => i.status !== 'closed').sort((a, b) => (b.order || 0) - (a.order || 0));
+      S.interviews.forEach(i => watchInterview(i.id));
+      render();
+    }, e => status('Could not read the interviews (' + ((e && e.code) || 'error') + ').'));
+  }, () => { clearTimeout(wait); status('The page\'s database is not available. Answer in the Claude session.'); });
+} else { clearTimeout(wait); status('Open this page on claude.ai to answer.'); }
+render();
+}
+</script>
+</body>
+</html>

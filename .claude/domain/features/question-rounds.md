@@ -97,6 +97,10 @@ protocol and the page's shell. Its body and description say so.
   only from the open tab's own interview, since every interview numbers its
   questions from `q1`.
 
+`question-rounds-prototype.html`, beside this document, is a reference
+implementation of the shell and the questions view that predates the final
+question shape; where it and this design differ, the design wins.
+
 ## Data and state
 
 - **Identity.** The page is titled `Pipeline <repo>`: the repository name
