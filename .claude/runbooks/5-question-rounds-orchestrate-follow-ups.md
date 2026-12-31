@@ -40,7 +40,7 @@ Context: none
 
 Done: 2026-12-31, commit `c2f1ec1` (15 files, +287/-113). The pending-folder sweep is stated once in interaction-engine's `mode.md`; the mode-on confirmation line now ends with the pending handoff folder, which /session-save reads.
 
-## [ ] 4. Implement task 344 — add the question surface and the page round rules to interaction-engine
+## [x] 4. Implement task 344 — add the question surface and the page round rules to interaction-engine
 
 Depends on: 1, 2
 
@@ -49,6 +49,8 @@ Context: none
 ```prompt
 /task-implement 344 --review
 ```
+
+Done: 2026-12-31, commit `bc5cd9c` (9 files, +157/-39).
 
 ## [ ] 5. Implement task 345 — make every interactive feature accept, strip and hand down --page / --chat
 
@@ -84,7 +86,8 @@ Context: none
 
 Depends on: 4, 5, 6, 7
 
-Context: none
+Context:
+- 2026-12-31 (from step 4): `.claude/context/setup-commands.md` still places the claude-md sections at /project-setup's GATHER 1n; task 344 moved them to 1o.
 
 ```prompt
 /task-implement 348
