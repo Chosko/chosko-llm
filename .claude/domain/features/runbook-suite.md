@@ -696,12 +696,15 @@ Four decisions inside it are worth naming:
   fresh context that was the reviewer's entire point and produces a `Done:`
   line that lies — the one outcome this suite is built to prevent.
 
-Authoring has a cheaper answer where it applies, and `/runbook-create` now
+Authoring has a cheaper answer where it applies, and `/runbook-create`
 prefers it: a step that would need a nested spawn is usually better written as
 two steps, each spawned by the orchestrator directly. That is a preference
 rather than rule 9's rejection, because a skill that spawns internally cannot be
 split by an author who does not know it will — which is exactly the case the
-relay covers at run time.
+relay covers at run time. A reviewed task is the step it deliberately does not
+split: `/task-implement --review` lands the task and the review's fixes as one
+commit, which an implement step followed by a review step would make two, so
+the review stays inside the task's step and the relay serves its reviewer.
 
 The relay does not lift the ban on nested runbooks: that one is refused for the
 orchestration it duplicates, not for the depth it costs.
@@ -800,7 +803,7 @@ written and stated in the command body so the authoring agent applies them
 rather than approximating them:
 
 1. **Self-contained.** An agent with no history of this conversation can execute
-   it. This is the rule the other eight serve. Self-contained means *complete
+   it. This is the rule the other nine serve. Self-contained means *complete
    given what the invoked command reads*, not exhaustive: a prompt that invokes
    a skill which reads its own inputs from disk is complete as the bare
    invocation.
@@ -815,9 +818,10 @@ rather than approximating them:
    differently. The converse is equally binding: restating what a task body, a
    feature document or `CLAUDE.md` already says duplicates it, and the duplicate
    drifts. The correct prompt for an authored task is one line —
-   `/task-implement 134` — because the body carries its decisions, its
-   pre-authorisations and its verification, and `/task-implement` checks its
-   preconditions. One-line prompts are the expected case, not a shortcut.
+   `/task-implement 134 --review`, its review flags the default below — because
+   the body carries its decisions, its pre-authorisations and its verification,
+   and `/task-implement` checks its preconditions. One-line prompts are the
+   expected case, not a shortcut.
 4. **States its sequencing and why.** Not "do this third" but "this goes last of
    the four that touch `skills/task-implement/SKILL.md`".
 5. **States what must not be re-proposed.** Options already assessed and
@@ -831,6 +835,26 @@ rather than approximating them:
    two steps, because half of it succeeding has no honest marker.
 9. **Never invokes `/runbook-run`.** Nested runbooks are forbidden; a step
    proposing one is rejected here rather than at spawn time.
+10. **Prefers two steps to a step that needs a nested spawn — except a
+    reviewed task.** A `/task-implement --review [--rounds N]` step stays one
+    step, so the reviewed task lands as one commit; the spawn relay covers its
+    reviewer.
+
+**Review flags on `/task-implement` steps.** Every `/task-implement <n>` step
+the command writes — new runbook or append, either mode, and the steps
+`/pipeline-revise` asks it to insert — takes its review flags from a shipped
+default, so no project has to state the rule in its own `CLAUDE.md`: a
+documentation-only task — every path on its `Files:` line is project
+documentation, the boundary `CLAUDE.md`'s versioning rule draws, a shipped
+feature body never one — gets none, every other task `--review`, and a task
+the author judges complex or error-prone `--review --rounds 2`. The flags are
+never asked and never shown at the gate, whose table stays the shape. A flag
+the user or the source follow-up list names for a step wins for that step.
+The project turns the default off with the opt-in `CLAUDE.md` line
+`Runbook review policy: auto | off` — absent meaning `auto`, `off` writing no
+review flag — which `/project-setup` offers. Without the `task-review` skill
+no flag is written, rather than a step that fails at run time, and the
+closing report says so.
 
 A step failing a rule is fixed before the file is written, and the fix is named
 in the confirmation report rather than applied silently — the user is the only

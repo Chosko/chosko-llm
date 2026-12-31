@@ -182,7 +182,7 @@ Feature: parallel-runbooks
 
 ## 341. Default the review flags of `/task-implement` steps in `/runbook-create`
 
-Status: [MISSING]
+Status: [DONE]
 Target: claude
 Files: commands/runbook-create.md, commands/project-setup.md, .claude/domain/features/runbook-suite.md, .claude/context/runbook-create.md, .claude/context/setup-commands.md, docs/reference.md, README.md, VERSION, CHANGELOG.md
 Preconditions: none

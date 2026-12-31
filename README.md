@@ -410,8 +410,10 @@ nothing that already does); asked for a parallel runbook, it writes the
 pair, so every ordering constraint is a `Depends on:` edge and the gate
 approves the graph, not only the list. On a project whose `Parallel policy:`
 line is not `off`, a new runbook is parallel unless you ask for a sequential
-one. **`/runbook-run`** executes it one step at a
-time, by default one subagent per step, relaying each agent's questions to you
+one. Each `/task-implement` step it writes gets `--review` (two rounds on a
+complex task, none on a documentation-only one) unless the project's
+`CLAUDE.md` says `Runbook review policy: off`, which `/project-setup`
+offers. **`/runbook-run`** executes it one step at a time, by default one subagent per step, relaying each agent's questions to you
 and your answers back, committing after every step. It never does a step's
 work itself by default, and never reviews what a step did; that is
 `/task-review`'s job, invoked from inside the step. Two opt-ins change the

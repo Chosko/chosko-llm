@@ -44,7 +44,10 @@ more or `max` writes `Parallel policy: <N|max>`, which
 [`/task-implement`](#task-implement) reads as its default parallelism and
 [`/runbook-create`](#the-runbook--commands) as the default for a new runbook's
 `Parallelism:`, plus, when you name any, the
-`Parallel-safe files for /task-implement: <paths>` line beside it.
+`Parallel-safe files for /task-implement: <paths>` line beside it. Last, the
+runbook review policy, `auto` by default: `off` writes
+`Runbook review policy: off`, and [`/runbook-create`](#the-runbook--commands)
+then puts no review flag on the `/task-implement` steps it writes.
 
 ### `/task-setup`
 
@@ -1357,7 +1360,16 @@ that has none of the conversation the prompts came out of.
   approves the graph and not only the list. An append onto a parallel
   runbook authors the new steps' edges under the same duty, against the
   existing steps included; a runbook authored sequential becomes parallel
-  through `/pipeline-revise`, never through an append.
+  through `/pipeline-revise`, never through an append. Every
+  `/task-implement <n>` step it writes carries review flags by default:
+  none on a documentation-only task (every path on its `Files:` line is
+  `README.md`, `docs/`, `.claude/domain/`, `.claude/context/` or
+  `CLAUDE.md`), `--review --rounds 2` on one the author judges complex or
+  error-prone, `--review` on the rest. The flags are neither asked nor shown
+  at the gate; a flag you name for a step wins for it, and the `CLAUDE.md`
+  line `Runbook review policy: off` turns the default off (`auto`, or no
+  line, keeps it). Without the `task-review` skill no flag is written, and
+  the closing report says so.
 - `/runbook-run <id|name|id-name>` — execute it, one step at a time, top to bottom in
   list order. `--from N`, `--to N`
   (they compose: `--from X --to Y` runs that range, inclusive), `--only N` and
@@ -1663,12 +1675,14 @@ real argument form, references no path that won't exist at run time (nothing
 under `docs/`, which is never installed), produces one deliverable, and never
 invokes `/runbook-run`; nested runbooks are forbidden at both authoring and
 spawn time. The tenth prefers two steps to one that would need a nested
-spawn: implement, then review, each spawned by the orchestrator directly.
-That one's a preference rather than a rejection, since a skill that spawns
-internally can't be split by an author who doesn't know it will, which is the
-case the spawn relay covers at run time. Rule three is why one-line prompts
-are the expected case rather than a shortcut: `/task-implement 134` is
-complete, because the task body already carries the decisions and
+spawn, each spawned by the orchestrator directly. That one's a preference
+rather than a rejection, since a skill that spawns internally can't be split
+by an author who doesn't know it will, which is the case the spawn relay
+covers at run time. A reviewed task is never split: `/task-implement <n>
+--review` stays one step, so the task and the review's fixes land as one
+commit, and the relay serves its reviewer. Rule three is why one-line prompts
+are the expected case rather than a shortcut: `/task-implement 134 --review`
+is complete, because the task body already carries the decisions and
 `/task-implement` reads it.
 
 **Amending a step.** `skills/runbook-run/references/` holds three reference

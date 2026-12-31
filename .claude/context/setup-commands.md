@@ -11,7 +11,8 @@ them follows: [feature-contract.md](./feature-contract.md).
   detection, CLAUDE.md seeding from pasted source, AGENTS.md, task backlog,
   domain layer, context layer, testing policy on every project — none /
   `full-tdd` / `skip-tests` / `skip-tests-unattended` — interaction policy,
-  pipeline-dashboard policy, parallel policy, claude-md sections and hook),
+  pipeline-dashboard policy, parallel policy, runbook review policy,
+  claude-md sections and hook),
   EXECUTE phase
   applies them in fixed order.
   **Authoring command — makes NO commits by default.** Writes own
@@ -29,8 +30,11 @@ them follows: [feature-contract.md](./feature-contract.md).
   `Parallel-safe files for /task-implement: <paths>` line (`none` writes
   nothing), both written by EXECUTE Step 3e (an existing line of either
   updated in place), nothing for `off` — an existing `Parallel policy:` line
-  then reported, never removed; AGENTS.md), installs the picked claude-md
-  sections (`editing-discipline`, required by `/doc-consolidate`,
+  then reported, never removed; the runbook review policy (GATHER 1l,
+  default `auto`): `Runbook review policy: off` written by Step 3f when
+  `off` (an existing line updated in place), nothing for `auto` — an
+  existing line then reported, never removed; AGENTS.md), installs the
+  claude-md sections picked at GATHER 1m (`editing-discipline`, required by `/doc-consolidate`,
   `git-commit-style`, `tool-usage-policy`) and the
   `remote-session-protocol` hook with `chosko-llm add --local` — relaying
   the hook's `settings.json` wiring prompt, never editing it — then runs

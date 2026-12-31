@@ -1,10 +1,10 @@
 ---
 name: runbook-create
-version: 0.10.0
+version: 0.11.0
 type: command
 description: Author a runbook — an ordered list of self-contained prompts under .claude/runbooks/, indexed in .claude/RUNBOOKS.md — from this conversation's follow-up list or a free-form description, or append steps to one. Use it to hand ordered work to later sessions that lack this conversation's context.
 requires: skill:runbook-run, skill:interaction-engine
-project-policy: line:Parallel policy=off|max
+project-policy: line:Parallel policy=off|max, line:Runbook review policy=auto|off
 ---
 
 # /runbook-create
@@ -21,7 +21,8 @@ project-policy: line:Parallel policy=off|max
 # body's `Last step number:` counter, so no existing step is ever edited or
 # renumbered, and an append lands at the foot unless `--before` / `--after`
 # place it. Authors each step's optional `Needs:` line (agent / agent+human /
-# human) and calls out the steps that need a person at the confirmation
+# human), writes the review flags of every `/task-implement` step from a
+# default the project can turn off, and calls out the steps that need a person at the confirmation
 # gate, which shows the proposed shape only, never the full prompts. Refuses
 # a name already taken, or whose first kebab segment is all digits, with one
 # suggested alternative. Commits and pushes what it wrote by default.
@@ -106,8 +107,9 @@ gives. **Nothing about the artifact is restated here** — a second copy is the
 copy that drifts.
 
 What is this command's own is everything below: how the target is resolved,
-where the material comes from, the ten rules every prompt must pass, the
-confirmation gate, and the append rules.
+where the material comes from, the review flags on a `/task-implement` step,
+the ten rules every prompt must pass, the confirmation gate, and the append
+rules.
 
 ---
 
@@ -122,6 +124,7 @@ which is what makes appending safe while a run is in progress:
 | `Execution policy:` | only when the user asks for an unattended runbook | by default — absent, the project's `CLAUDE.md` policy decides, else `attended`; and never by a run, which overrides it per run with a flag instead |
 | `Parallelism:` | only for a parallel runbook (§ *A parallel runbook*) | by default, and on an append |
 | a step's title and its ```prompt``` block | yes | — |
+| the review flags on a `/task-implement <n>` prompt | per REVIEW FLAGS, on every such step this command writes | on an existing step, which an append never edits |
 | `Depends on:` | yes | — |
 | `Needs:` | `agent+human` and `human` only | `agent`, which is the default and is never written |
 | `## Do not re-propose` | yes | — |
@@ -317,6 +320,41 @@ did not ask for a sequential one. Otherwise nothing in this command changes.
 
 ---
 
+REVIEW FLAGS
+
+Every step this command writes whose prompt runs `/task-implement <n>` — in
+a new runbook or an append, in either mode, and the steps `/pipeline-revise`
+asks it to insert — carries the review flags this section gives. The review
+stays inside the task's own step (rule 10).
+
+**The policy line.** In PHASE 2, read the project's `CLAUDE.md` for a line
+`Runbook review policy: auto` or `Runbook review policy: off`. Absent or
+`auto`, the default below applies; `off` writes no review flag on any step.
+Any other value stops the run before anything is written:
+`CLAUDE.md's Runbook review policy is "<value>" — it must be auto or off.`
+
+**The default**, judged per task from the `Files:` line of its summary block
+in `.claude/TASKS.md` and from its body:
+
+- **documentation-only** — every path on `Files:` is project documentation:
+  `README.md`, `docs/`, `.claude/domain/`, `.claude/context/` or `CLAUDE.md`.
+  A shipped feature body is never documentation. The feature documentation
+  task `/task-add` writes last is the usual case. No review flag.
+- **complex or error-prone** — `--review --rounds 2`, by the author's own
+  judgement from the body and the `Files:` line, never asked.
+- **any other task** — `--review`.
+
+**What wins.** A flag the user or the source follow-up list names for a step
+wins for that step, over the default and over the policy line.
+
+**Not asked, not shown.** The flags are never asked for and never shown at
+PHASE 4's gate: its step table stays titles, edges and `needs:`.
+
+**Without a reviewer.** When the `task-review` skill is not available, no
+step gets a review flag, and the closing report says so in one line.
+
+---
+
 THE PROMPT-QUALITY RULES
 
 Ten rules. Apply every one of them to every step before the file is written.
@@ -341,10 +379,10 @@ read as complete and are not.
    differently. The converse binds just as hard: restating what a task body, a
    feature document or `CLAUDE.md` already says duplicates it, and the
    duplicate drifts. The correct prompt for an authored task is the one-line
-   `/task-implement <n>` — the body carries its decisions, its
-   pre-authorisations and its verification, and `/task-implement` checks its
-   own preconditions. **One-line prompts are the expected case, not a
-   shortcut.**
+   `/task-implement <n> --review`, with the flags REVIEW FLAGS gives — the
+   body carries its decisions, its pre-authorisations and its verification,
+   and `/task-implement` checks its own preconditions. **One-line prompts are
+   the expected case, not a shortcut.**
 
 4. **States its sequencing and why.** Not "do this third", but "this goes last
    of the four that touch `skills/task-implement/SKILL.md`".
@@ -371,22 +409,25 @@ read as complete and are not.
    propose the alternative — the steps inline, or a separate runbook run
    afterwards.
 
-10. **Prefer two steps to a step that needs a nested spawn.** A step whose
-    prompt invokes something that wants its own subagent — `/task-implement
-    --review --rounds 2`, which wants an implementor and then a reviewer — is
-    usually better authored as two steps: implement, then review. Each is
-    spawned by the orchestrator directly, the review still gets the fresh
-    context that is its whole point, and the runbook gains an honest marker
-    for each half instead of one marker covering both.
+10. **Prefer two steps to a step that needs a nested spawn — except a
+    reviewed task.** A step whose prompt invokes something that wants its own
+    subagent is usually better authored as two steps, each spawned by the
+    orchestrator directly, so the runbook gains an honest marker for each
+    half instead of one marker covering both.
 
-    This is a **preference, not a rejection** like rule 9, and the reason is
-    that it does not always apply: a skill that spawns internally, without the
-    author knowing it will, cannot be split by an author who does not know.
-    `/runbook-run`'s spawn relay covers that case at run time — the step's
-    agent asks the orchestrator to spawn the child on its behalf. So splitting
-    is the better shape where it is available, and the relay is the fallback
-    where it is not. Where a step is left un-split deliberately, say so in the
-    confirmation report; do not split it silently.
+    A `/task-implement <n> --review [--rounds N]` step **stays one step**:
+    the review's fixes ride in the task's own single commit, and splitting
+    it into an implement step and a review step would land the reviewed task
+    as two commits. `/runbook-run`'s spawn relay covers its reviewer at run
+    time — the step's agent asks the orchestrator to spawn the child on its
+    behalf.
+
+    This is a **preference, not a rejection** like rule 9, because it does
+    not always apply: a skill that spawns internally, without the author
+    knowing it will, cannot be split by an author who does not know, and the
+    relay is the fallback there too. Where any other step is left un-split
+    deliberately, say so in the confirmation report; do not split it
+    silently.
 
 ---
 
@@ -403,7 +444,8 @@ Typical fixes, each named in the report:
 - a rule-3 failure — a decision that lives only in this conversation — is
   written into the prompt, and the report says which decision was added;
 - a rule-3 failure in the other direction — a prompt restating a task body —
-  is **cut back** to the bare invocation, and the report says what was removed;
+  is **cut back** to the one-line invocation, its flags per REVIEW FLAGS,
+  and the report says what was removed;
 - a rule-8 failure is **split into two steps**, and the report names the split;
 - a rule-7 failure is repointed at a path that exists at run time, or the
   evidence is inlined;
@@ -437,8 +479,8 @@ Fixes applied:
   - step 2 was split from step 1 (rule 8: two unrelated deliverables)
   - step 3 carries the 2026-08-25 decision that <…> (rule 3: settled here,
     on disk nowhere)
-  - step 4's prompt was cut to `/task-implement 141` (rule 3: it restated
-    the task body)
+  - step 4's prompt was cut to the one-line `/task-implement 141` (rule 3:
+    it restated the task body)
 
 Do not re-propose: <n> items
 ```

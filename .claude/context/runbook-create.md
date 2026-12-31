@@ -81,14 +81,28 @@ Covers `commands/runbook-create.md`, the runbook author. The family hub:
   Enforces ten prompt-quality rules before writing (self-contained; names the
   document to read first or carries evidence inline; carries every decision that
   exists nowhere on disk **and nothing that already does** — which is why
-  `/task-implement 134` is a complete one-line prompt; states sequencing and
+  `/task-implement 134 --review` is a complete one-line prompt; states sequencing and
   why; states what must not be re-proposed; real slash commands in real argument
   form; **no path that will not exist at run time, in particular nothing under
   `docs/`**; one deliverable; never invokes `/runbook-run`; **rule 10** prefers
   two steps to one needing a nested spawn — a preference, not rule 9's
   rejection, because a skill that spawns internally cannot be split by an author
   who does not know it will, which is the case the spawn relay covers at run
-  time), fixing failures and NAMING each fix in the report rather than silently. Gate shows the proposed
+  time — except a `/task-implement --review [--rounds N]` step, which stays one
+  step so the reviewed task lands as one commit, the relay serving its
+  reviewer), fixing failures and NAMING each fix in the report rather than silently.
+  **REVIEW FLAGS** section: every `/task-implement <n>` step it writes (new,
+  append, either mode, `/pipeline-revise` inserts) gets a shipped default —
+  no flag on a documentation-only task (every `Files:` path under `README.md`,
+  `docs/`, `.claude/domain/`, `.claude/context/`, `CLAUDE.md`), `--review --rounds 2`
+  on one the author judges complex or error-prone (never asked), `--review`
+  otherwise; never asked or shown at the gate; a flag the user or the follow-up
+  list names wins for its step; the `CLAUDE.md` line `Runbook review policy:
+  auto | off` (read in PHASE 2, absent = `auto`, `off` = no flag anywhere,
+  any other value stops the run) is declared beside `Parallel policy` in
+  `project-policy:` so `check-setup.sh` holds `/project-setup` to offering
+  it; without the `task-review` skill no flag is written and the closing
+  report says so in one line. Gate shows the proposed
   shape only — never the full prompts, which are a wall of text and are in the
   file a moment later. `Context:` is authored as `none`: decisions belong INSIDE
   the fenced prompt, which keeps it pasteable into a fresh session by hand.

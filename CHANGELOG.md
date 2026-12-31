@@ -2,6 +2,11 @@
 
 User-facing changes per root `VERSION`, highest version first. Rules and schema: `docs/authoring-guide.md` § Versioning.
 
+## 1.103.0 — 2026-12-31
+
+- **`/runbook-create` 0.11.0 writes review flags on `/task-implement` steps by default.** No flag on a documentation-only task, `--review` on every other, `--review --rounds 2` on one it judges complex or error-prone — in new runbooks and appends alike, never asked and not shown at the gate. A flag you name for a step still wins. A reviewed task stays one step, so it lands as one commit; the spawn relay serves its reviewer. Without the `task-review` skill no flag is written, and the report says so.
+- **New opt-in `CLAUDE.md` line `Runbook review policy: auto | off`.** `off` turns the default off; no line means `auto`. `/project-setup` 0.13.0 offers it.
+
 ## 1.102.0 — 2026-11-26
 
 - **One status line: `session-statusline` 0.3.0.** It takes over the renderer that shipped as `pipeline-statusline`: the session line, plus the current runbook and task progress in a project with a backlog or runbooks, as a single `awk` process with no other fork. The fork-heavy session-only script is gone, which ends the leftover processes it caused on Windows. Run `chosko-llm update statusline:session-statusline` to get it.
